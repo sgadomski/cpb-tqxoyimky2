@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CP Bootcamp</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="claude:search" content="Training site for new clinical pathology residents, with an Orientation section and a Rotation section. Residents practice answering lab pager calls, play Marrow to Molecule, a fifteen-rung heme path and molecular quiz game in a million-dollar ladder format, study flashcards, and answer board-style questions.">
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1f283b; --ink:#f3f1ea; --muted:#9aa3b5; --line:#2b3550;
+    --gold:#f3c969; --blue:#1d3fa8; --blue2:#2a55d6; --cell:#1b3a9e; --cellHover:#2650c7; --used:#111a33;
+    --green:#2fbf71; --red:#e2554f; --orange:#f0963c; --purple:#5b3fb8; --purple2:#7a5ce0;
+    --fs:17px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+  body.big{--fs:22px}
+  body.huge{--fs:28px}
+  a{color:var(--gold)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+  header .brand{font-weight:700;letter-spacing:.02em;cursor:pointer}
+  header .brand small{color:var(--muted);font-weight:400;margin-left:8px}
+  header .right{display:flex;gap:8px;align-items:center}
+  main{max-width:1200px;margin:0 auto;padding:16px}
+  button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;line-height:1.3}
+  button:hover{filter:brightness(1.12)}
+  button:active{transform:scale(.98)}
+  button.primary{background:var(--blue2);border-color:var(--blue2)}
+  button.gold{background:var(--gold);color:#2a1d00;border-color:var(--gold);font-weight:700}
+  button.ghost{background:transparent}
+  button.small{padding:6px 10px;font-size:.85em}
+  button.good{background:var(--green);border-color:var(--green);color:#06301a;font-weight:700}
+  button.bad{background:var(--red);border-color:var(--red);color:#3a0806;font-weight:700}
+  button:disabled{opacity:.4;cursor:default;filter:none}
+  input[type=text],input[type=number],select{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  h1,h2,h3{margin:.2em 0 .5em;font-weight:700}
+  h1{font-size:1.6em} h2{font-size:1.25em} h3{font-size:1.05em}
+  .muted{color:var(--muted)}
+  .pill{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.8em;margin:2px 4px 2px 0;cursor:pointer;user-select:none}
+  .pill.on{background:var(--blue2);border-color:var(--blue2)}
+  .pill.core{border-color:var(--green)} .pill.depth{border-color:var(--orange)}
+  .home .choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .home .game{padding:22px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+  .home .game h2{margin-top:0}
+  .home .game .modes{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .jtitle{color:var(--gold)} .mtitle{color:var(--purple2)}
+
+  /* clue, answer and timer styles (shared) */
+  .board{display:grid;gap:6px;grid-template-columns:repeat(6,1fr)}
+  .cat{background:var(--blue);border-radius:8px;padding:10px 6px;text-align:center;font-weight:700;font-size:.85em;min-height:64px;display:flex;align-items:center;justify-content:center;line-height:1.2;text-transform:uppercase;letter-spacing:.02em}
+  .cell{background:var(--cell);border-radius:8px;min-height:64px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.5em;color:var(--gold);cursor:pointer;border:none;width:100%;padding:0}
+  .cell:hover{background:var(--cellHover)}
+  .cell.used{background:var(--used);color:transparent;cursor:default}
+  .cell.core{box-shadow:inset 0 -3px 0 rgba(47,191,113,.55)}
+  .cell.depth{box-shadow:inset 0 -3px 0 rgba(240,150,60,.6)}
+  .legend{font-size:.8em;color:var(--muted);margin:8px 0}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 10px}
+  @media (max-width:720px){
+    .board{display:block}
+    .board .col{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+    .board .col .cat{flex:0 0 32%;min-height:48px;font-size:.7em;text-transform:none;padding:6px 4px}
+    .board .col .cell{min-height:48px;font-size:.82em;flex:1;min-width:0;padding:0 2px}
+  }
+  .scores{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .score{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:150px;flex:1}
+  .score .name{font-size:.85em;color:var(--muted);display:flex;justify-content:space-between;gap:6px;align-items:center}
+  .score .val{font-size:1.5em;font-weight:800;color:var(--gold);cursor:pointer}
+  .score .val.neg{color:var(--red)}
+  .score.active{border-color:var(--gold)}
+  .clue{background:var(--blue);border-radius:16px;padding:28px 24px;min-height:260px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+  .clue .text{font-size:1.7em;line-height:1.35;font-weight:600}
+  .clue .text .blank{border-bottom:3px solid var(--gold);padding:0 .3em;color:var(--gold)}
+  .clue .meta{font-size:.8em;color:#c9d2ff;margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em}
+  .clue .ans{margin-top:22px;font-size:1.5em;color:var(--gold);font-weight:700;border-top:1px dashed rgba(255,255,255,.3);padding-top:16px;text-align:left}
+  .clue .ans .xh{font-size:1em}
+  .alabel{font-size:.6em;letter-spacing:.09em;text-transform:uppercase;color:#c9d2ff;font-weight:600;margin-bottom:6px}
+  .ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  .ctrl .spacer{flex:1}
+  .judge{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:12px}
+  .judge .p{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .judge .p .nm{font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .judge .p button{padding:6px 12px}
+  .timerbar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;margin-top:10px}
+  .timerbar i{display:block;height:100%;background:var(--gold);width:100%;transition:width 1s linear}
+  .dd{background:var(--gold);color:#2a1d00;font-weight:900;font-size:2em;text-align:center;border-radius:16px;padding:30px;letter-spacing:.05em}
+  .hint{font-size:.8em;color:var(--muted)}
+  kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:.85em}
+
+  /* reference card */
+  .ref{background:#fbfaf6;color:#1f2430;border-radius:10px;padding:10px 12px;font-size:.78em;line-height:1.35;margin-top:14px;text-align:left}
+  .ref .xh{font-weight:700;color:#1e3a5f;border-bottom:2px solid #1e3a5f;margin-bottom:6px;padding-bottom:3px}
+  .ref .xt{width:100%;border-collapse:collapse;margin:6px 0}
+  .ref .xt th{text-align:left;background:#eaf0f7;color:#1e3a5f;padding:4px 6px;border-bottom:1px solid #1e3a5f;font-weight:700;vertical-align:top}
+  .ref .xt td{padding:4px 6px;border-bottom:1px solid #e5e7eb;vertical-align:top}
+  .ref .xt tr:last-child th,.ref .xt tr:last-child td{border-bottom:none}
+  .ref .xt tr:nth-child(even) td{background:#f6f8fb}
+  .ref .xs{color:#5b6677;font-size:.92em;margin:4px 0 2px}
+  .ref .xp{padding:2px 0}
+  .ref .xa{text-align:center;color:#1e3a5f;font-weight:700}
+  .ref .blank{border-bottom:2px solid #1e3a5f}
+
+  /* Millionaire */
+  .mwrap{max-width:900px;margin:0 auto}
+  .lvl{font-weight:800;padding:1px 8px;border-radius:999px;font-size:.85em}
+  .lvl.l1{background:#1f5f3c}.lvl.l2{background:#2d5a7a}.lvl.l3{background:#5b3fb8}.lvl.l4{background:#8a4b12}.lvl.l5{background:#8a1f1c}
+  .ladder div.cur em{color:#2a1300}
+  .ladder em{font-style:normal;font-size:.8em;color:var(--muted);margin-left:6px;text-transform:uppercase;letter-spacing:.05em}
+  .lvltab td{padding:3px 12px 3px 0}
+  .ladder{display:flex;flex-direction:column-reverse;gap:3px;font-size:.8em}
+  .ladder div{display:flex;justify-content:space-between;padding:3px 10px;border-radius:6px;background:var(--panel)}
+  .ladder div.cur{background:var(--orange);color:#2a1300;font-weight:800}
+  .ladder div.done{color:var(--muted)}
+  .ladder div.ms{color:var(--gold);font-weight:700}
+  .ladder div.ms.cur{color:#2a1300}
+  .mq{background:linear-gradient(180deg,#1c1740,#0f0d24);border:2px solid var(--purple2);border-radius:999px;padding:22px 34px;text-align:center;font-size:1.35em;font-weight:600;line-height:1.35;margin:10px 0 14px}
+  .mq .blank{border-bottom:3px solid var(--gold);padding:0 .3em;color:var(--gold)}
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+  .opt{background:linear-gradient(180deg,#1c1740,#0f0d24);border:2px solid var(--purple2);border-radius:999px;padding:12px 18px;text-align:left;font-size:1.05em;display:flex;gap:10px;align-items:center}
+  .opt b{color:var(--gold);min-width:1.4em}
+  .opt.locked{background:var(--orange);color:#2a1300;border-color:var(--orange)}
+  .opt.locked b{color:#2a1300}
+  .opt.right{background:var(--green);color:#06301a;border-color:var(--green)}
+  .opt.right b{color:#06301a}
+  .opt.wrong{background:var(--red);color:#3a0806;border-color:var(--red)}
+  .opt.gone{opacity:.18}
+  .lifelines{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .lifelines button{border-radius:999px;border-color:var(--purple2)}
+  .lifelines button.used{text-decoration:line-through;opacity:.4}
+  .mtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .mtop .who{font-weight:700;font-size:1.1em}
+  .mtop .amt{color:var(--gold);font-weight:800}
+  .poll{display:flex;gap:14px;align-items:flex-end;height:120px;margin:10px 0}
+  .poll div{flex:1;background:var(--purple2);border-radius:6px 6px 0 0;position:relative;text-align:center}
+  .poll div span{position:absolute;top:-22px;left:0;right:0;font-size:.85em}
+  .poll div i{position:absolute;bottom:-22px;left:0;right:0;font-style:normal;color:var(--gold);font-weight:700}
+  .winners{display:flex;gap:10px;flex-wrap:wrap}
+  .winners .w{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:160px}
+  .modlist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--panel2)}
+  .modlist .dom{font-weight:700;margin:8px 0 4px;color:var(--gold);font-size:.85em;text-transform:uppercase;letter-spacing:.04em}
+  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--gold);color:#2a1d00;padding:10px 16px;border-radius:10px;font-weight:700;z-index:9;display:none}
+  .catlist{display:flex;flex-wrap:wrap;gap:6px}
+  .catlist .pill{font-size:.85em;padding:6px 12px}
+  .sr{position:absolute;left:-9999px}
+  /* Flashcards */
+  .fc{max-width:720px;margin:0 auto}
+  .fcbar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85em;color:var(--muted);margin-bottom:10px;flex-wrap:wrap}
+  .fcbar b{color:var(--ink)}
+  .fccard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px 22px;min-height:300px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;user-select:none}
+  .fccard .front{font-size:1.35em;line-height:1.45;font-weight:600;text-align:center}
+  .fccard .front .blank{border-bottom:3px solid var(--gold);padding:0 .3em;color:var(--gold)}
+  .fccard .front .blank.filled{border-bottom:none;color:var(--gold)}
+  .fccard .back{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
+  .fccard .back .a{font-size:1.25em;color:var(--gold);font-weight:700}
+  .fccard .tap{color:var(--muted);font-size:.85em;text-align:center;margin-top:18px}
+  .fccard .src{font-size:.78em;color:var(--muted);text-align:center;margin-bottom:12px}
+  .grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .grades button{padding:12px 6px;text-align:center;font-weight:700;border-width:2px}
+  .grades button small{display:block;font-weight:400;font-size:.75em;color:var(--muted);margin-top:2px}
+  .grades .g1{border-color:var(--red)} .grades .g2{border-color:var(--orange)} .grades .g3{border-color:var(--green)} .grades .g4{border-color:var(--blue2)}
+  .grades2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .grades2 button{padding:14px;text-align:center;font-weight:700}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin:6px 0 2px}
+  .bar i{display:block;height:100%;background:var(--green)}
+  .stat{display:flex;gap:10px;flex-wrap:wrap}
+  .stat div{background:var(--panel2);border-radius:10px;padding:8px 12px;min-width:90px;text-align:center}
+  .stat div b{display:block;font-size:1.3em;color:var(--gold)}
+  .stat div span{font-size:.75em;color:var(--muted)}
+  .fctitle{color:var(--green)}
+  footer{color:var(--muted);font-size:.75em;text-align:center;padding:30px 10px}
+  .simplehome{max-width:480px;margin:40px auto;text-align:center}
+  .simplehome h1{font-size:2.4em;margin:0 0 28px}
+  .bigbtns{display:flex;flex-direction:column;gap:14px}
+  .bigbtns a{display:block}
+  .bigbtns button{width:100%;font-size:1.25em;padding:18px 20px;border-radius:14px}
+  .rotgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .rotgrid button{width:100%;font-size:1.1em;padding:16px 12px;border-radius:14px}
+  .rotgrid .allbtn{grid-column:1/-1}
+  @media(max-width:420px){.rotgrid{grid-template-columns:minmax(0,1fr)}}
+  .hk{margin-top:40px;text-align:left;font-size:.9em;opacity:.8}
+  .hk summary{cursor:pointer;text-align:center}
+  .hk .row{justify-content:center;margin-top:10px}
+  .bigbtns button small{display:block;font-size:.62em;font-weight:400;opacity:.85;margin-top:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand" onclick="go('')">CP Bootcamp <small id="crumb"></small></div>
+  <div class="right">
+    <button class="ghost small" onclick="fontCycle()" title="Text size for the projector">A<span style="font-size:.7em">A</span></button>
+    <button class="ghost small" onclick="go('')">Home</button>
+  </div>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+
+<script src="data/index.js"></script>
+<script>
+/* ============ shared ============ */
+var DOMS = (window.CPINDEX && CPINDEX.domains) || [];
+var MODS = {}; DOMS.forEach(function(d){ d.modules.forEach(function(m){ MODS[d.name+'|'+m.code] = Object.assign({dom:d.name}, m); }); });
+var app = document.getElementById('app');
+var store = {
+  get:function(k,dflt){ try{ var v=localStorage.getItem('cpgn.'+k); return v==null?dflt:JSON.parse(v);}catch(e){return dflt;} },
+  set:function(k,v){ try{ localStorage.setItem('cpgn.'+k, JSON.stringify(v)); }catch(e){} }
+};
+var used = new Set(store.get('used', []));
+var flagged = store.get('flagged', []);
+function persistUsed(){ store.set('used', Array.from(used).slice(-6000)); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){ t.style.display='none'; },1800); }
+function fontCycle(){ var b=document.body; if(b.classList.contains('huge')){ b.classList.remove('huge','big'); } else if(b.classList.contains('big')){ b.classList.remove('big'); b.classList.add('huge'); } else { b.classList.add('big'); } store.set('font', b.className); }
+document.body.className = store.get('font','');
+function money(n){ return (n<0?'−':'') + '$' + Math.abs(n).toLocaleString(); }
+function plain(s){ return String(s).replace(/<[^>]+>/g,''); }
+/* draw the cloze blank as the gold underline wherever a clue is shown */
+function fmt(s){ return String(s).replace(/_{4,}/g, "<span class='blank'>______</span>"); }
+/* a question whose answer is far longer or shorter than every distractor gives itself away */
+function lengthTell(q){
+  if(!q.mc) return false;
+  var la=plain(q.mc[0]).length, mx=0, mn=1e9;
+  for(var i=1;i<q.mc.length;i++){ var l=plain(q.mc[i]).length; if(l>mx)mx=l; if(l<mn)mn=l; }
+  return la > 2*mx || (mn>0 && la*2 < mn);
+}
+
+var loaded = {};
+function loadDomains(names){
+  var need = names.filter(function(n){ return !loaded[n]; });
+  if(!need.length) return Promise.resolve();
+  return Promise.all(need.map(function(n){
+    var d = DOMS.filter(function(x){ return x.name===n; })[0];
+    return new Promise(function(res, rej){
+      var s=document.createElement('script'); s.src=d.file; s.onload=function(){ loaded[n]=true; res(); }; s.onerror=function(){ rej(new Error('Could not load '+d.file)); }; document.head.appendChild(s);
+    });
+  }));
+}
+function bank(dom){ return (window.CPBANK && CPBANK[dom]) || []; }
+function pool(modKeys, tier, opts){
+  opts = opts||{};
+  var out=[];
+  modKeys.forEach(function(k){
+    var parts=k.split('|'); var dom=parts[0], code=parts[1];
+    bank(dom).forEach(function(q){
+      if(q.mod!==code) return;
+      if(tier && q.tier!==tier) return;
+      if(opts.mc && !q.mc) return;
+      if(opts.quality && (q.mcq||0) < opts.quality) return;
+      if(opts.fair && lengthTell(q)) return;
+      if(opts.kind && q.kind!==opts.kind) return;
+      out.push(q);
+    });
+  });
+  return out;
+}
+function pick(modKeys, tier, n, opts){
+  var all = pool(modKeys, tier, opts);
+  var fresh = all.filter(function(q){ return !used.has(q.id); });
+  if(fresh.length < n){ all.forEach(function(q){ used.delete(q.id); }); fresh = all.slice(); }
+  shuffle(fresh);
+  var out = fresh.slice(0, n);
+  out.forEach(function(q){ used.add(q.id); });
+  persistUsed();
+  return out;
+}
+function modLabel(k){ var m=MODS[k]; if(!m) return k; return m.name; }
+function flagQ(q){ if(flagged.indexOf(q.id)<0){ flagged.push(q.id); store.set('flagged', flagged); } toast('Flagged for review'); }
+function refHtml(q){ var x = q.kind==='basic' ? '' : q.extra; return x ? '<div class="ref">'+x+'</div>' : ''; }
+/* A cloze answer is a term, so it reads as gold text with its reference card beneath.
+   An open question's answer IS the table, so it needs the white card too — without this it
+   inherits the gold bold of .ans and the host cannot see what to read out. */
+function ansHtml(q){
+  return q.kind==='basic'
+    ? '<div class="alabel">Answer</div><div class="ref">'+q.ans+'</div>'
+    : q.ans + refHtml(q);
+}
+function sourceLine(q){ return '<span class="muted">'+esc(q.dom)+' · '+esc(modLabel(q.dom+'|'+q.mod))+' · '+(q.tier==='core'?'Core':'Depth')+'</span>'; }
+
+/* ============ routing ============ */
+var VIEW = {};
+function go(hash){ if(location.hash !== '#'+hash){ location.hash = hash; } else { route(); } }
+function route(){
+  var h=(location.hash||'').replace('#','');
+  var GAME='Marrow to Molecule';
+  document.getElementById('crumb').textContent = (h.indexOf('ladder')===0||h.indexOf('easy')===0) ? '· '+GAME : h==='cards' ? '· Flashcards' : h==='orientation' ? '· Orientation' : h==='rotation' ? '· Rotation' : '';
+  if(h==='orientation') return section('orientation');
+  if(h==='rotation') return section('rotation');
+  if(h==='ladder') return ladderPick(false);
+  if(h==='easy') return ladderPick(true);
+  if(h==='ladder-live') return mSetup('live', false);
+  if(h==='ladder-solo') return mSetup('solo', false);
+  if(h==='easy-live') return mSetup('live', true);
+  if(h==='easy-solo') return mSetup('solo', true);
+  if(h==='cards') return fcSetup('all');
+  if(h.indexOf('cards-')===0) return fcSetup(h.slice(6));
+  if(h.indexOf('rot-')===0) return rotScreen(h.slice(4));
+  home();
+}
+window.addEventListener('hashchange', route);
+
+function dataMissing(){
+  if(DOMS.length) return false;
+  app.innerHTML='<div class="card" style="border-color:var(--red)"><h2 style="color:var(--red)">Question bank not found</h2>'+
+  '<p>This page loads its questions from a <code>data</code> folder that must sit beside <code>index.html</code>.</p>'+
+  '<p><b>If you opened this from the downloaded zip:</b> extract the whole zip first (right-click → Extract All on Windows, double-click on a Mac), then open <code>index.html</code> from the extracted <code>cp-bootcamp</code> folder. Opening it from inside the zip extracts only this one file.</p>'+
+  '<p><b>If you downloaded only index.html:</b> use the full zip instead; the page is nothing without its data files.</p>'+
+  '<p><b>If you are on the published link:</b> reload once; if this message stays, tell the person who built it.</p></div>';
+  return true;
+}
+var GAME='Marrow to Molecule', GAME_EASY='Marrow to Molecule: Starter';
+function home(){
+  VIEW = {name:'home'};
+  if(dataMissing()) return;
+  app.innerHTML =
+  '<div class="home simplehome">'+
+  '<h1>CP Bootcamp</h1>'+
+  '<div class="bigbtns">'+
+    '<button class="primary" onclick="go(\'orientation\')">🎓 Orientation<small>first weeks of residency</small></button>'+
+    '<button class="primary" onclick="go(\'rotation\')">🧪 Rotation<small>CP rotations and board review</small></button>'+
+  '</div>'+
+  '<details class="hk"><summary>Settings</summary><div class="row">'+
+    '<button class="small" onclick="resetUsed()">Reset used questions ('+used.size+')</button>'+
+    '<button class="small" onclick="copyFlags()">Copy flagged IDs ('+flagged.length+')</button>'+
+    '<button class="small" onclick="flagged=[];store.set(\'flagged\',[]);home()">Clear flags</button>'+
+  '</div></details>'+
+  '</div>';
+}
+function section(which){
+  VIEW = {name:which};
+  var h='<div class="home simplehome"><h1>'+(which==='orientation'?'Orientation':'Rotation')+'</h1><div class="bigbtns">';
+  if(which==='orientation'){
+    h+='<a href="pager.html"><button class="primary">📟 CP Pager Simulator<small>Most CP services</small></button></a>'+
+       '<button class="primary" onclick="go(\'easy\')">🔬 '+GAME_EASY+'<small>Heme path and molecular path</small></button>';
+  } else {
+    h+='</div><div class="rotgrid">'+ROTS.map(function(r){ return '<button class="primary" onclick="go(\'rot-'+r.k+'\')">'+r.i+' '+esc(r.n)+'</button>'; }).join('')+
+       '<button class="allbtn" onclick="go(\'rot-all\')">📚 All rotations</button>';
+  }
+  h+='</div><p style="margin-top:22px"><button class="small" onclick="go(\'\')">← Back</button></p></div>';
+  app.innerHTML=h;
+}
+var ROTS=[
+  {k:'chem',  n:'Chemistry',                  i:'🧪', doms:['Clinical Chemistry','Urinalysis']},
+  {k:'micro', n:'Microbiology',               i:'🦠', doms:['Microbiology']},
+  {k:'tm',    n:'Blood bank and transfusion', i:'🩸', doms:['Transfusion','Blood Groups','Apheresis']},
+  {k:'hp',    n:'Heme path',                  i:'🔬', doms:['Hematology','Hematopathology'], game:'hp'},
+  {k:'mp',    n:'Molecular path',             i:'🧬', doms:['Molecular and Oncology'], game:'mp'},
+  {k:'coag',  n:'Coagulation',                i:'💉', doms:['Coagulation']}
+];
+function rotOf(k){ for(var i=0;i<ROTS.length;i++) if(ROTS[i].k===k) return ROTS[i]; return null; }
+var LADDER_BACK=null;
+function rotScreen(k){
+  var r=rotOf(k), all=k==='all';
+  if(!r && !all) return section('rotation');
+  VIEW={name:'rot'};
+  document.getElementById('crumb').textContent='· '+(all?'All rotations':r.n);
+  var h='<div class="home simplehome"><h1>'+(all?'All rotations':r.i+' '+esc(r.n))+'</h1><div class="bigbtns">'+
+    '<a href="pager.html#qbank-'+k+'"><button class="primary">❓ Board questions</button></a>'+
+    '<a href="pager.html#library-'+k+'"><button class="primary">📖 Topic library</button></a>'+
+    '<button class="primary" onclick="go(\'cards-'+k+'\')">🗂️ '+(all?'CP Flashcards':'Flashcards')+'</button>';
+  if(r && r.game) h+='<button class="primary" onclick="ladderFrom(\''+k+'\')">🏆 '+GAME+'<small>'+(r.game==='hp'?'Heme path questions':'Molecular path questions')+'</small></button>';
+  h+='</div><p style="margin-top:22px"><button class="small" onclick="go(\'rotation\')">← Back</button></p></div>';
+  app.innerHTML=h;
+}
+function ladderFrom(k){
+  var r=rotOf(k), sv=store.get('lsetup',{names:['Contestant 1'], scope:'both', timer:0});
+  sv.scope=r.game; store.set('lsetup',sv); LADDER_BACK='rot-'+k; go('ladder');
+}
+function ladderPick(easy){
+  VIEW = {name:'ladderpick'};
+  var pre=easy?'easy':'ladder';
+  app.innerHTML =
+  '<div class="home simplehome"><h1 class="mtitle">'+(easy?GAME_EASY:GAME)+'</h1><div class="bigbtns">'+
+    '<button class="primary" onclick="go(\''+pre+'-solo\')">Play on my own</button>'+
+    '<button onclick="go(\''+pre+'-live\')">Host a group on a projector</button>'+
+  '</div><p style="margin-top:22px"><button class="small" onclick="go(\''+(easy?'orientation':(LADDER_BACK||'rotation'))+'\')">← Back</button></p></div>';
+}
+function resetUsed(){ used=new Set(); persistUsed(); toast('Used-question memory cleared'); home(); }
+function copyFlags(){ var t=flagged.join('\n'); try{ navigator.clipboard.writeText(t).then(function(){ toast('Copied '+flagged.length+' IDs'); }, function(){ prompt_ids(t); }); }catch(e){ prompt_ids(t); } }
+function prompt_ids(t){ app.insertAdjacentHTML('afterbegin','<div class="card"><b>Flagged IDs</b><br><textarea style="width:100%;height:120px">'+esc(t)+'</textarea></div>'); }
+
+/* ============ module picker (shared) ============ */
+function pickerHtml(id, selected, max, only){
+  var DL=only?DOMS.filter(function(d){ return only.indexOf(d.name)>=0; }):DOMS;
+  var h='<div class="row" style="margin-bottom:8px">';
+  DL.forEach(function(d){ h+='<span class="pill" onclick="pickerDomain(\''+id+'\',\''+esc(d.name)+'\','+max+')">'+esc(d.name)+'</span>'; });
+  h+='<span class="pill" onclick="pickerRandom(\''+id+'\','+max+')">Random mix</span><span class="pill" onclick="pickerClear(\''+id+'\')">Clear</span></div>';
+  h+='<div class="modlist" id="'+id+'">';
+  DL.forEach(function(d){
+    h+='<div class="dom">'+esc(d.name)+' <span class="muted" style="font-weight:400;text-transform:none">'+d.core+' core · '+d.depth+' depth</span></div>';
+    d.modules.forEach(function(m){ var k=d.name+'|'+m.code; h+='<span class="pill'+(selected.indexOf(k)>=0?' on':'')+'" data-k="'+esc(k)+'" onclick="pickerToggle(this,\''+id+'\','+max+')">'+esc(modLabel(k))+' <span class="muted">'+m.core+'/'+m.depth+'</span></span>'; });
+  });
+  h+='</div><div class="hint" id="'+id+'-count"></div>';
+  return h;
+}
+function pickerSelected(id){ return Array.prototype.map.call(document.querySelectorAll('#'+id+' .pill.on'), function(p){ return p.getAttribute('data-k'); }); }
+function pickerCount(id,max){ var n=pickerSelected(id).length; var c=document.getElementById(id+'-count'); if(c) c.textContent = n+' selected'+(max?' (up to '+max+')':''); }
+function pickerToggle(el,id,max){ if(!el.classList.contains('on') && max && pickerSelected(id).length>=max){ toast('Already '+max+' selected'); return; } el.classList.toggle('on'); pickerCount(id,max); }
+function pickerClear(id){ document.querySelectorAll('#'+id+' .pill.on').forEach(function(p){ p.classList.remove('on'); }); pickerCount(id); }
+function pickerDomain(id,dom,max){
+  pickerClear(id);
+  var all=Array.prototype.slice.call(document.querySelectorAll('#'+id+' .pill[data-k]'));
+  var mine=all.filter(function(p){ return (p.getAttribute('data-k')||'').indexOf(dom+'|')===0; });
+  var chosen = (max && mine.length>max) ? shuffle(mine.slice()).slice(0,max) : mine;
+  chosen.forEach(function(p){ p.classList.add('on'); });
+  /* Apheresis, Blood Groups and Urinalysis have fewer than six modules — top the board up
+     so a single-domain session is not a dead end */
+  if(max && chosen.length<max){
+    var rest=shuffle(all.filter(function(p){ return chosen.indexOf(p)<0; })).slice(0,max-chosen.length);
+    rest.forEach(function(p){ p.classList.add('on'); });
+    toast(dom+' has only '+mine.length+' modules — topped up to '+max);
+  }
+  pickerCount(id,max);
+}
+function pickerRandom(id,max){ pickerClear(id); var pills=Array.prototype.slice.call(document.querySelectorAll('#'+id+' .pill[data-k]')); shuffle(pills).slice(0,max||6).forEach(function(p){ p.classList.add('on'); }); pickerCount(id,max); }
+function domainsOf(keys){ var s={}; keys.forEach(function(k){ s[k.split('|')[0]]=1; }); return Object.keys(s); }
+
+/* ============ MARROW TO MOLECULE (formerly HP MP Ladder) ============ */
+/* Same rules as before (15 rungs, milestones at 5 and 10, three lifelines, walk away), but only
+   Hematopathology and Molecular, and every question carries a reviewed difficulty level (1–5)
+   from data/ladder_hpmp.js. Rungs 1–3 are level 1 (anyone), 13–15 are level 5 (boards). */
+var M=null;
+var LADDER=[100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
+var MILESTONES={4:true,9:true};
+var RUNG_FULL=[1,1,1,2,2,2,3,3,3,4,4,4,5,5,5];
+var RUNG_EASY=[1,1,1,1,1,1,1,1,2,2,2,2,2,2,2];   // starter: Anyone and Foundations only
+var RUNG_LVL=RUNG_FULL;
+var LVL_NAME={1:'Anyone',2:'Foundations',3:'Rotation',4:'Advanced',5:'Boards'};
+var LVL_HINT={1:'a brand-new resident gets these',2:'a little reading',3:'hemepath or molecular rotation',4:'senior resident',5:'ready for boards'};
+var HP_SCOPES={both:{label:'Heme Path + Molecular', doms:['Hematopathology','Molecular and Oncology']}, hp:{label:'Heme Path only', doms:['Hematopathology']}, mp:{label:'Molecular only', doms:['Molecular and Oncology']}};
+function hpmpLoad(){
+  if(window.HPMP) return Promise.resolve();
+  return new Promise(function(res,rej){ var s=document.createElement('script'); s.src='data/ladder_hpmp.js'; s.onload=function(){ res(); }; s.onerror=function(){ rej(new Error('Could not load data/ladder_hpmp.js')); }; document.head.appendChild(s); });
+}
+function mSetup(mode, easy){
+  VIEW={name:'msetup'}; RUNG_LVL = easy ? RUNG_EASY : RUNG_FULL; var LV=easy?[1,2]:[1,2,3,4,5];
+  var saved=store.get('lsetup',{names:['Contestant 1'], scope:'both', timer:0});
+  if(mode==='solo') saved.names=[saved.names[0]||'Me'];
+  var h='<div class="card"><h1 class="mtitle">'+(easy?GAME_EASY:GAME)+'</h1>'+
+        '<p class="muted">'+(easy?'Fifteen easy Heme Path and Molecular questions. No experience needed.':'Fifteen Heme Path and Molecular questions, from easy to board level.')+'</p>';
+  if(mode==='live'){ h+='<h3>Contestants (hot seat rotates in this order)</h3><div class="row" id="mnames">'; saved.names.forEach(function(n,i){ h+='<input type="text" value="'+esc(n)+'" style="width:170px" placeholder="Name '+(i+1)+'">'; }); h+='</div><div class="row" style="margin-top:6px"><button class="small" onclick="mAddName()">+ Add</button><button class="small" onclick="mRemoveName()">− Remove</button></div>'; }
+  h+='<h3 style="margin-top:16px">Scope</h3><div class="row" id="mscope">';
+  Object.keys(HP_SCOPES).forEach(function(k){ h+='<span class="pill'+(saved.scope===k?' on':'')+'" data-k="'+k+'" onclick="document.querySelectorAll(\'#mscope .pill\').forEach(function(p){p.classList.remove(\'on\')});this.classList.add(\'on\')">'+HP_SCOPES[k].label+'</span>'; });
+  h+='</div>';
+  h+='<h3 style="margin-top:16px">How the ladder climbs</h3><table class="lvltab">';
+  LV.forEach(function(l){ var r=[]; RUNG_LVL.forEach(function(x,i){ if(x===l) r.push(i+1); }); h+='<tr><td>Rungs '+r[0]+'–'+r[r.length-1]+'</td><td><b>'+LVL_NAME[l]+'</b></td><td class="muted">'+LVL_HINT[l]+'</td></tr>'; });
+  h+='</table><p class="hint">Safe havens after rung 5 ($1,000) and rung 10 ($32,000).</p>';
+  h+='<h3 style="margin-top:16px">Rules</h3><div class="row">'+
+     '<label>Timer <select id="mtimer"><option value="0"'+(saved.timer==0?' selected':'')+'>Off</option><option value="30"'+(saved.timer==30?' selected':'')+'>30 s</option><option value="45"'+(saved.timer==45?' selected':'')+'>45 s</option><option value="60"'+(saved.timer==60?' selected':'')+'>60 s</option></select></label></div>'+
+     '<div class="row" style="margin-top:16px"><button class="gold" onclick="mStart(\''+mode+'\','+(easy?'true':'false')+')">Start</button><span class="hint">Live controls: <kbd>A</kbd>–<kbd>D</kbd> lock in · <kbd>Enter</kbd> reveal · <kbd>1</kbd> 50:50 · <kbd>2</kbd> phone · <kbd>3</kbd> audience · <kbd>W</kbd> walk away</span></div></div>';
+  app.innerHTML=h;
+}
+function mAddName(){ var w=document.getElementById('mnames'); if(w.children.length>=12) return; var i=document.createElement('input'); i.type='text'; i.style.width='170px'; i.value='Contestant '+(w.children.length+1); w.appendChild(i); }
+function mRemoveName(){ var w=document.getElementById('mnames'); if(w.children.length>1) w.removeChild(w.lastChild); }
+function mStart(mode, easy){
+  var on=document.querySelector('#mscope .pill.on'); var scope=on?on.getAttribute('data-k'):'both';
+  var names = mode==='live' ? Array.prototype.map.call(document.querySelectorAll('#mnames input'), function(i){ return i.value.trim()||'Contestant'; }) : ['Me'];
+  var timer=parseInt(document.getElementById('mtimer').value,10);
+  store.set('lsetup',{names:names, scope:scope, timer:timer});
+  app.innerHTML='<div class="card">Loading the ladder questions…</div>';
+  hpmpLoad().then(function(){
+    M={mode:mode, easy:!!easy, maxLvl:easy?2:5, scope:scope, doms:HP_SCOPES[scope].doms, timer:timer, contestants:names.map(function(n){ return {name:n, winnings:0, played:false}; }), ci:0};
+    mNewLadder();
+    mGame();
+  }).catch(function(e){ app.innerHTML='<div class="card">'+esc(e.message)+'</div>'; });
+}
+/* one question at a given level, not yet used on this device if possible; if the scope has
+   none at that level, step to the nearest level (down first, so the bottom stays easy) */
+function mPickLvl(lvl, avoid){
+  var order=[lvl, lvl-1, lvl+1, lvl-2, lvl+2].filter(function(l){ return l>=1 && l<=(M.maxLvl||5); });
+  for(var k=0;k<order.length;k++){
+    var all=HPMP.qs.filter(function(q){ return q.lvl===order[k] && M.doms.indexOf(q.dom)>=0 && !(avoid && avoid[q.id]); });
+    if(!all.length) continue;
+    var fresh=all.filter(function(q){ return !used.has(q.id); });
+    if(!fresh.length){ all.forEach(function(q){ used.delete(q.id); }); fresh=all; }
+    var q=fresh[Math.floor(Math.random()*fresh.length)];
+    used.add(q.id); persistUsed();
+    return q;
+  }
+  return null;
+}
+function mStep(q){ var opts=q.mc.map(function(o,i){ return {t:o, ok:i===0}; }); shuffle(opts); return {q:q, opts:opts}; }
+function mNewLadder(){
+  var seen={};
+  M.ladder=RUNG_LVL.map(function(l){ var q=mPickLvl(l, seen); if(q) seen[q.id]=1; return mStep(q); });
+  M.qi=0; M.locked=null; M.revealed=false; M.gone=[]; M.life={fifty:true, phone:true, audience:true}; M.poll=null; M.over=false; M.phoneOn=false;
+}
+function mAmount(idx){ return idx<0 ? 0 : LADDER[idx]; }
+function mSafe(idx){ var s=0; for(var i=0;i<idx;i++){ if(MILESTONES[i]) s=LADDER[i]; } return s; }
+function mSource(q){ return '<span class="muted">'+esc(q.dom==='Hematopathology'?'Heme Path':'Molecular')+' · '+esc(q.modName)+' · Level '+q.lvl+' ('+LVL_NAME[q.lvl]+')</span>'; }
+var mTimerH=null; function mStopTimer(){ if(mTimerH){ clearInterval(mTimerH); mTimerH=null; } }
+function mGame(){
+  VIEW={name:'mgame'};
+  var c=M.contestants[M.ci], step=M.ladder[M.qi], q=step.q;
+  var h='<div class="mwrap"><div class="mtop"><div class="who">'+esc(c.name)+'</div><div>Rung '+(M.qi+1)+' of 15 · <span class="lvl l'+q.lvl+'">'+LVL_NAME[q.lvl]+'</span> · for <span class="amt">'+money(LADDER[M.qi])+'</span></div></div>';
+  h+='<div class="lifelines">'+
+     '<button class="'+(M.life.fifty?'':'used')+'" onclick="mFifty()" '+(M.life.fifty&&!M.revealed?'':'disabled')+'>50:50 <kbd>1</kbd></button>'+
+     '<button class="'+(M.life.phone?'':'used')+'" onclick="mPhone()" '+(M.life.phone&&!M.revealed?'':'disabled')+'>Phone the attending <kbd>2</kbd></button>'+
+     '<button class="'+(M.life.audience?'':'used')+'" onclick="mAudience()" '+(M.life.audience&&!M.revealed?'':'disabled')+'>Ask the audience <kbd>3</kbd></button>'+
+     '<span class="spacer" style="flex:1"></span><button class="ghost small" onclick="mWalk()" '+(M.revealed?'disabled':'')+'>Walk away with '+money(mAmount(M.qi-1))+' <kbd>W</kbd></button></div>';
+  h+='<div class="mq">'+fmt(q.clue)+'</div>';
+  if(M.timer && !M.revealed){ h+='<div class="timerbar" style="margin:0 0 10px"><i id="mtbar"></i></div>'; }
+  if(M.poll){
+    var tot=M.poll.reduce(function(a,b){ return a+b; },0)||1;
+    var pct=M.mode==='live' ? M.poll.map(function(c){ return Math.round(c/tot*100); }) : M.poll;
+    h+='<div class="poll">'+pct.map(function(p,i){ return '<div style="height:'+Math.max(4,p)+'%"><span>'+(M.mode==='live'?M.poll[i]+' ('+p+'%)':p+'%')+'</span><i>'+'ABCD'[i]+'</i></div>'; }).join('')+'</div><div style="height:20px"></div>';
+    if(M.mode==='live'){ h+='<div class="row" style="justify-content:center;margin-bottom:10px">'+[0,1,2,3].map(function(i){ return M.gone.indexOf(i)>=0?'':'<button class="small" onclick="M.poll['+i+']++;mGame()">+ '+'ABCD'[i]+'</button><button class="small ghost" onclick="M.poll['+i+']=Math.max(0,M.poll['+i+']-1);mGame()">−</button>'; }).join('')+'<span class="hint">Count hands as the room votes</span></div>'; }
+  }
+  if(M.phoneOn){
+    if(M.mode==='live'){ h+='<div class="card" style="border-color:var(--purple2)"><b>Phone the attending.</b> Pick anyone in the room. They have 30 seconds and may only speak to the contestant.<div class="timerbar"><i id="ptbar"></i></div></div>'; }
+    else { h+='<div class="card" style="border-color:var(--purple2)"><b>The attending says…</b> “It is from '+esc(q.modName)+'. Here is my table, with the bit you need blanked out.”'+(q.extra?'<div class="ref">'+maskAnswer(q.extra, q.ans)+'</div>':'')+'</div>'; }
+  }
+  h+='<div class="opts">';
+  step.opts.forEach(function(o,i){
+    var cls='opt'; if(M.gone.indexOf(i)>=0) cls+=' gone'; if(M.locked===i && !M.revealed) cls+=' locked';
+    if(M.revealed){ if(o.ok) cls+=' right'; else if(M.locked===i) cls+=' wrong'; }
+    h+='<button class="'+cls+'" onclick="mLock('+i+')" '+(M.gone.indexOf(i)>=0||M.revealed?'disabled':'')+'><b>'+'ABCD'[i]+':</b><span>'+o.t+'</span></button>';
+  });
+  h+='</div>';
+  h+='<div class="ctrl">';
+  if(!M.revealed){ h+='<button class="gold" onclick="mReveal()" '+(M.locked==null?'disabled':'')+'>Final answer? Reveal <kbd>Enter</kbd></button>'; }
+  else if(!M.over){ h+='<button class="gold" onclick="mNext()">Next rung →</button>'; }
+  h+='<button class="ghost" onclick="mSwap()">Swap question</button><button class="ghost" onclick="flagQ(M.ladder[M.qi].q)">Flag</button><span class="spacer"></span><span class="hint">'+mSource(q)+'</span></div>';
+  if(M.revealed){ h+='<div class="card" style="margin-top:12px"><b>Answer:</b> '+ansHtml(q)+'</div>'; }
+  if(M.over){ h+=mOverHtml(); }
+  h+='<div class="grid2" style="margin-top:14px"><div class="card"><h3>Ladder</h3><div class="ladder">';
+  LADDER.forEach(function(v,i){ var band=(i===0||RUNG_LVL[i]!==RUNG_LVL[i-1])?'<em>'+LVL_NAME[RUNG_LVL[i]]+'</em>':''; h+='<div class="'+(i===M.qi?'cur':i<M.qi?'done':'')+(MILESTONES[i]||i===14?' ms':'')+' b'+RUNG_LVL[i]+'"><span>'+(i+1)+' '+band+'</span><span>'+money(v)+'</span></div>'; });
+  h+='</div></div>';
+  if(M.mode==='live'){ h+='<div class="card"><h3>Winnings</h3><div class="winners">'; M.contestants.forEach(function(k,i){ h+='<div class="w'+(i===M.ci?' active':'')+'"><b>'+esc(k.name)+'</b><div style="color:var(--gold);font-weight:800">'+(k.played||i===M.ci?money(k.winnings):'—')+'</div></div>'; }); h+='</div></div>'; }
+  h+='</div></div>';
+  app.innerHTML=h;
+  mStopTimer();
+  if(M.timer && !M.revealed){ var left=M.timer, bar=document.getElementById('mtbar'); mTimerH=setInterval(function(){ left--; if(bar) bar.style.width=Math.max(0,left/M.timer*100)+'%'; if(left<=0){ mStopTimer(); toast('Time'); } },1000); }
+  window.scrollTo(0,0);
+}
+function mLock(i){ if(M.revealed) return; M.locked=i; mGame(); }
+function mReveal(){
+  if(M.locked==null||M.revealed) return; mStopTimer();
+  M.revealed=true; var ok=M.ladder[M.qi].opts[M.locked].ok;
+  var c=M.contestants[M.ci];
+  if(ok){ c.winnings=LADDER[M.qi]; if(M.qi===14){ M.over=true; M.result='won'; c.played=true; } }
+  else { c.winnings=mSafe(M.qi); c.played=true; M.over=true; M.result='lost'; }
+  mGame();
+}
+function mNext(){ if(!M.revealed||M.over) return; M.qi++; M.locked=null; M.revealed=false; M.gone=[]; M.poll=null; M.phoneOn=false; mGame(); }
+function mWalk(){ if(M.revealed) return; var c=M.contestants[M.ci]; c.winnings=mAmount(M.qi-1); c.played=true; M.over=true; M.result='walk'; M.revealed=true; mGame(); }
+function mFifty(){ if(!M.life.fifty||M.revealed) return; M.life.fifty=false; var wrong=[]; M.ladder[M.qi].opts.forEach(function(o,i){ if(!o.ok) wrong.push(i); }); shuffle(wrong); M.gone=wrong.slice(0,2); if(M.locked!=null && M.gone.indexOf(M.locked)>=0) M.locked=null; mGame(); }
+function maskAnswer(html, ans){
+  var a=plain(ans).trim(); if(a.length<3) return html;
+  var re=new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+  return html.replace(/>([^<]+)</g, function(m, t){ return '>'+t.replace(re,'____')+'<'; });
+}
+var pTimerH=null;
+function mPhone(){ if(!M.life.phone||M.revealed) return; M.life.phone=false; M.phoneOn=true; mGame();
+  if(M.mode==='live'){ var left=30, bar=document.getElementById('ptbar'); if(pTimerH) clearInterval(pTimerH); pTimerH=setInterval(function(){ left--; if(bar) bar.style.width=Math.max(0,left/30*100)+'%'; if(left<=0){ clearInterval(pTimerH); pTimerH=null; toast('Time'); } },1000); } }
+function mAudience(){
+  if(!M.life.audience||M.revealed) return; M.life.audience=false;
+  if(M.mode==='live'){ M.poll=[0,0,0,0]; mGame(); toast('Show of hands'); return; }
+  var opts=M.ladder[M.qi].opts;
+  var base = opts.map(function(o,i){ if(M.gone.indexOf(i)>=0) return 0; return o.ok ? 45+Math.random()*35 : 5+Math.random()*25; });
+  var sum=base.reduce(function(a,b){ return a+b; },0); M.poll=base.map(function(b){ return Math.round(b/sum*100); });
+  mGame();
+}
+function mSwap(){
+  var step=M.ladder[M.qi], seen={}; M.ladder.forEach(function(s){ seen[s.q.id]=1; });
+  var nq=mPickLvl(RUNG_LVL[M.qi], seen);
+  if(nq){ M.ladder[M.qi]=mStep(nq); M.locked=null; M.revealed=false; M.gone=[]; M.poll=null; M.phoneOn=false; mGame(); toast('Swapped'); }
+}
+function mOverHtml(){
+  var c=M.contestants[M.ci];
+  var msg = M.result==='won' ? esc(c.name)+' topped '+(M.easy?GAME_EASY:GAME)+'.' : M.result==='walk' ? esc(c.name)+' walks away with '+money(c.winnings)+'.' : 'Wrong answer. '+esc(c.name)+' leaves with '+money(c.winnings)+'.';
+  var h='<div class="dd" style="margin-top:14px;font-size:1.4em">'+msg+'</div><div class="row" style="margin-top:10px">';
+  if(M.mode==='live' && M.ci<M.contestants.length-1){ h+='<button class="gold" onclick="mNextContestant()">Next contestant: '+esc(M.contestants[M.ci+1].name)+'</button>'; }
+  h+='<button onclick="mReplay()">'+(M.mode==='live'?'Same contestant, new ladder':'Play again')+'</button><button class="ghost" onclick="mSetup(M.mode,M.easy)">Setup</button></div>';
+  return h;
+}
+function mNextContestant(){ M.ci++; mNewLadder(); mGame(); }
+function mReplay(){ mNewLadder(); M.contestants[M.ci].winnings=0; M.contestants[M.ci].played=false; mGame(); }
+
+/* ============ FLASHCARDS ============ */
+var F=null;
+var PROG = store.get('fc', {});      /* id -> [intervalDays, ease, dueMs, reps, lapses] */
+function fcSave(){ store.set('fc', PROG); }
+var DAY=86400000;
+function fcToday(){ return new Date().toISOString().slice(0,10); }
+function fcNewToday(){ var n=store.get('fcNew',{d:'',n:0}); if(n.d!==fcToday()){ n={d:fcToday(),n:0}; store.set('fcNew',n); } return n; }
+function fcStats(){ var now=Date.now(), seen=0, due=0, mastered=0; for(var k in PROG){ var p=PROG[k]; seen++; if(p[2]<=now) due++; if(p[0]>=21) mastered++; } return {seen:seen, due:due, mastered:mastered}; }
+var FC_ROT=null;
+function rotMods(r){ return Object.keys(MODS).filter(function(k){ return r.doms.indexOf(MODS[k].dom)>=0; }); }
+function fcSetup(rot){
+  VIEW={name:'fcsetup'};
+  if(dataMissing()) return;
+  if(rot!==undefined) FC_ROT = rot==='all' ? null : rotOf(rot);
+  var saved=store.get('fcsetup',{mods:[], tier:'both', kind:'both', mode:'review', newPerDay:20});
+  if(FC_ROT){ var rs=store.get('fcrot.'+FC_ROT.k,null); saved.mods = rs || rotMods(FC_ROT); }
+  var st=fcStats();
+  var h='<div class="fc"><div class="card"><h1 class="fctitle">'+(FC_ROT?FC_ROT.i+' '+esc(FC_ROT.n)+' flashcards':'CP Flashcards')+'</h1>'+
+  '<div class="stat"><div><b>'+st.seen.toLocaleString()+'</b><span>cards started</span></div><div><b>'+st.due.toLocaleString()+'</b><span>due now</span></div><div><b>'+st.mastered.toLocaleString()+'</b><span>mastered (3 weeks+)</span></div></div>'+
+  '<h3 style="margin-top:16px">'+(FC_ROT?'Topics (all are selected; tap to narrow)':'What to study (a domain, some modules, or everything)')+'</h3>'+pickerHtml('fpick', saved.mods, 0, FC_ROT?FC_ROT.doms:null)+
+  '<h3 style="margin-top:16px">Options</h3><div class="row">'+
+  '<label>Tier <select id="ftier"><option value="both"'+(saved.tier==='both'?' selected':'')+'>Core and Depth</option><option value="core"'+(saved.tier==='core'?' selected':'')+'>Core only</option><option value="depth"'+(saved.tier==='depth'?' selected':'')+'>Depth only</option></select></label>'+
+  '<label>Card type <select id="fkind"><option value="both"'+(saved.kind==='both'?' selected':'')+'>Fill-in and open questions</option><option value="cloze"'+(saved.kind==='cloze'?' selected':'')+'>Fill-in only</option><option value="basic"'+(saved.kind==='basic'?' selected':'')+'>Open questions only</option></select></label>'+
+  '<label>Mode <select id="fmode"><option value="review"'+(saved.mode==='review'?' selected':'')+'>Spaced repetition (due cards, then new)</option><option value="cram"'+(saved.mode==='cram'?' selected':'')+'>Cram (everything in scope, once)</option></select></label>'+
+  '<label>New cards per day <input type="number" id="fnew" value="'+saved.newPerDay+'" min="5" max="200" style="width:90px"></label></div>'+
+  '<div class="row" style="margin-top:16px"><button class="gold" onclick="fcStart()">Start studying</button><span class="hint">Tap the card to flip · <kbd>Space</kbd> flip · <kbd>1</kbd>–<kbd>4</kbd> grade</span></div></div>'+
+  '<div class="card"><h3>Your progress</h3><p class="hint">Progress lives in this browser. To continue on another device, copy it here and paste it there. On a phone, add this page to the home screen so it opens like an app.</p>'+
+  '<div class="row"><button class="small" onclick="fcCopy()">Copy progress</button><button class="small" onclick="fcPasteBox()">Paste progress</button><button class="small ghost" onclick="fcReset(this)">Reset progress</button></div><div id="fpaste"></div></div></div>';
+  app.innerHTML=h; pickerCount('fpick');
+}
+function fcCopy(){ var t=JSON.stringify(PROG); try{ navigator.clipboard.writeText(t).then(function(){ toast('Progress copied ('+Object.keys(PROG).length+' cards)'); }, function(){ fcShowText(t); }); }catch(e){ fcShowText(t); } }
+function fcShowText(t){ document.getElementById('fpaste').innerHTML='<textarea style="width:100%;height:100px;margin-top:8px">'+esc(t)+'</textarea><p class="hint">Select all and copy.</p>'; }
+function fcPasteBox(){ document.getElementById('fpaste').innerHTML='<textarea id="fpastein" style="width:100%;height:100px;margin-top:8px" placeholder="Paste progress here"></textarea><div class="row" style="margin-top:6px"><button class="small" onclick="fcPaste()">Merge into this device</button></div>'; }
+function fcPaste(){ try{ var o=JSON.parse(document.getElementById('fpastein').value); var n=0; for(var k in o){ if(!PROG[k] || o[k][3]>PROG[k][3]){ PROG[k]=o[k]; n++; } } fcSave(); toast('Merged '+n+' cards'); fcSetup(); }catch(e){ toast('That did not look like progress text'); } }
+function fcReset(btn){ if(btn.dataset.armed){ PROG={}; fcSave(); toast('Progress reset'); fcSetup(); } else { btn.dataset.armed='1'; btn.textContent='Tap again to confirm reset'; } }
+function fcStart(){
+  var mods=pickerSelected('fpick');
+  if(FC_ROT){ if(!mods.length) mods=rotMods(FC_ROT); store.set('fcrot.'+FC_ROT.k, mods); }
+  var tier=document.getElementById('ftier').value, kind=document.getElementById('fkind').value, mode=document.getElementById('fmode').value;
+  var newPerDay=parseInt(document.getElementById('fnew').value,10)||20;
+  store.set('fcsetup',{mods:FC_ROT?store.get('fcsetup',{mods:[]}).mods:mods, tier:tier, kind:kind, mode:mode, newPerDay:newPerDay});
+  var doms = mods.length ? domainsOf(mods) : DOMS.map(function(d){ return d.name; });
+  app.innerHTML='<div class="card">Loading '+esc(doms.join(', '))+'… '+(mods.length?'':'(all domains, about 18 MB on first load)')+'</div>';
+  loadDomains(doms).then(function(){
+    var keys = mods.length ? mods : Object.keys(MODS);
+    var all = pool(keys, tier==='both'?null:tier, kind==='both'?{}:{kind:kind});
+    if(!all.length){ toast('No cards in that scope'); fcSetup(); return; }
+    F={mode:mode, all:all, newPerDay:newPerDay, done:0, again:0, good:0, learn:[], flipped:false, cur:null, start:Date.now()};
+    if(mode==='cram'){ F.queue=shuffle(all.slice()); F.total=F.queue.length; }
+    else {
+      var now=Date.now(), due=[], fresh=[];
+      all.forEach(function(q){ var p=PROG[q.id]; if(p){ if(p[2]<=now) due.push(q); } else fresh.push(q); });
+      due.sort(function(a,b){ return PROG[a.id][2]-PROG[b.id][2]; });
+      var nt=fcNewToday(); var room=Math.max(0, newPerDay-nt.n);
+      shuffle(fresh); F.queue=due.concat(fresh.slice(0, room)); F.total=F.queue.length; F.dueN=due.length; F.newN=Math.min(room, fresh.length); F.freshLeft=fresh.length-F.newN;
+    }
+    fcNext();
+  }).catch(function(e){ app.innerHTML='<div class="card">'+esc(e.message)+'</div>'; });
+}
+function fcNext(){
+  var now=Date.now();
+  if(F.learn.length && (F.learn[0].at<=now || !F.queue.length)){ F.cur=F.learn.shift().q; }
+  else if(F.queue.length){ F.cur=F.queue.shift(); }
+  else { return fcEnd(); }
+  F.flipped=false; fcCard();
+}
+function fcIntervalLabel(d){ if(d<1) return '10 min'; if(d<30) return d+' d'; if(d<365) return Math.round(d/30)+' mo'; return (d/365).toFixed(1)+' y'; }
+/* on an unseen card the four buttons must land on four different intervals:
+   Again 10 min · Hard 1 d · Good 2 d · Easy 4 d */
+function fcPreview(q){ var p=PROG[q.id]||[0,250,0,0,0]; var i=p[0], e=p[1]; return {again:0, hard:Math.max(1,Math.round(i*1.2))||1, good:i===0?2:(i===1?3:Math.round(i*e/100)), easy:i===0?4:Math.round(i*e/100*1.3)}; }
+function fcCard(){
+  VIEW={name:'fstudy'};
+  var q=F.cur, isNew=!PROG[q.id];
+  var rest=[q].concat(F.queue), dueN=rest.filter(function(x){ return PROG[x.id]; }).length, newN=rest.length-dueN;
+  var h='<div class="fc"><div class="fcbar"><span>'+(F.mode==='cram'?'<b>'+(F.total-F.queue.length-F.learn.length)+'</b> of '+F.total:'Due <b>'+dueN+'</b> · New <b>'+newN+'</b> · Learning <b>'+F.learn.length+'</b>')+'</span><span><button class="small ghost" onclick="fcEnd()">End session</button></span></div>';
+  h+='<div class="bar"><i style="width:'+Math.round((F.done)/(F.total||1)*100)+'%"></i></div>';
+  h+='<div class="fccard" onclick="fcFlip()"><div class="src">'+esc(q.dom)+' · '+esc(modLabel(q.dom+'|'+q.mod))+' · '+(q.tier==='core'?'Core':'Depth')+(isNew&&F.mode==='review'?' · new':'')+'</div>';
+  if(!F.flipped){ h+='<div class="front">'+fmt(q.clue)+'</div><div class="tap">Tap to show the answer</div>'; }
+  else {
+    /* a clue can carry more than one blank; its answer is then "first / second" */
+    var bits=String(q.ans).split(' / '), bi=0;
+    var filled = q.kind==='cloze' ? q.clue.replace(/_{4,}/g, function(){ var v=bits[bi]||bits[bits.length-1]; bi++; return '<span class="blank filled">'+v+'</span>'; }) : q.clue;
+    h+='<div class="front">'+filled+'</div><div class="back">'+(q.kind==='cloze'?'<div class="a">'+q.ans+'</div>':'')+(q.kind==='basic'?'<div class="ref">'+q.ans+'</div>':refHtml(q))+'</div>';
+  }
+  h+='</div>';
+  if(F.flipped){
+    if(F.mode==='cram'){ h+='<div class="grades2"><button class="bad" onclick="fcCram(false)">Don’t know <kbd>1</kbd></button><button class="good" onclick="fcCram(true)">Know <kbd>3</kbd></button></div>'; }
+    else { var pv=fcPreview(q); h+='<div class="grades"><button class="g1" onclick="fcGrade(1)">Again<small>'+fcIntervalLabel(pv.again)+'</small></button><button class="g2" onclick="fcGrade(2)">Hard<small>'+fcIntervalLabel(pv.hard)+'</small></button><button class="g3" onclick="fcGrade(3)">Good<small>'+fcIntervalLabel(pv.good)+'</small></button><button class="g4" onclick="fcGrade(4)">Easy<small>'+fcIntervalLabel(pv.easy)+'</small></button></div>'; }
+    h+='<div class="row" style="margin-top:10px;justify-content:flex-end"><button class="small ghost" onclick="flagQ(F.cur)">Flag this card</button></div>';
+  }
+  h+='</div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+}
+function fcFlip(){ if(!F.flipped){ F.flipped=true; fcCard(); } }
+function fcGrade(g){
+  var q=F.cur, p=PROG[q.id], isNew=!p; p=p||[0,250,0,0,0];
+  var pv=fcPreview(q), i=p[0], e=p[1], now=Date.now();
+  if(g===1){ i=0; e=Math.max(130,e-20); p[4]++; F.again++; F.learn.push({q:q, at:now+10*60000}); p[2]=now+10*60000; }
+  else { i = g===2?pv.hard : g===3?pv.good : pv.easy; if(g===2) e=Math.max(130,e-15); if(g===4) e+=15; p[2]=now+i*DAY; F.good++; F.done++; }
+  p[0]=i; p[1]=e; p[3]++; PROG[q.id]=p; fcSave();
+  if(isNew){ var nt=fcNewToday(); nt.n++; store.set('fcNew',nt); }
+  fcNext();
+}
+function fcCram(know){ if(know){ F.good++; F.done++; } else { F.again++; F.queue.push(F.cur); } fcNext(); }
+function fcEnd(){
+  VIEW={name:'fcend'};
+  var mins=Math.max(1,Math.round((Date.now()-F.start)/60000));
+  var h='<div class="fc"><div class="card"><h2 class="fctitle">Session done</h2><div class="stat"><div><b>'+F.done+'</b><span>cards cleared</span></div><div><b>'+F.again+'</b><span>marked again</span></div><div><b>'+mins+'</b><span>minutes</span></div></div>';
+  if(F.mode==='review' && F.freshLeft){ h+='<p class="hint" style="margin-top:12px">'+F.freshLeft.toLocaleString()+' new cards remain in this scope; '+F.newPerDay+' are introduced per day. Raise the daily limit on the setup screen if you want more.</p>'; }
+  h+='<div class="row" style="margin-top:12px"><button class="gold" onclick="fcStart2()">Study more</button><button onclick="fcSetup()">Change scope</button><button class="ghost" onclick="go(\'\')">Home</button></div></div></div>';
+  app.innerHTML=h;
+}
+function fcStart2(){ var s=store.get('fcsetup',null); if(!s){ return fcSetup(); } fcSetup(); setTimeout(function(){ fcStart(); },0); }
+
+/* ============ keyboard ============ */
+document.addEventListener('keydown', function(e){
+  if(e.target && (e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA')) return;
+  if(VIEW.name==='fstudy'){
+    if(e.key===' '||e.key==='Enter'){ e.preventDefault(); if(!F.flipped){ fcFlip(); } return; }
+    if(F.flipped){ if(F.mode==='cram'){ if(e.key==='1') return fcCram(false); if(e.key==='3'||e.key==='2'||e.key==='4') return fcCram(true); } else { var g=parseInt(e.key,10); if(g>=1&&g<=4) return fcGrade(g); } }
+  }
+  if(VIEW.name==='mgame'){
+    var k=e.key.toUpperCase();
+    if('ABCD'.indexOf(k)>=0 && k.length===1){ mLock('ABCD'.indexOf(k)); return; }
+    if(e.key==='Enter'){ if(!M.revealed) mReveal(); else if(!M.over) mNext(); return; }
+    if(e.key==='1') return mFifty(); if(e.key==='2') return mPhone(); if(e.key==='3') return mAudience();
+    if(k==='W') return mWalk();
+  }
+});
+route();
+</script>
+</body>
+</html>

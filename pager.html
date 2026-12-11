@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CP Pager Simulator</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="claude:search" content="Pager call simulator for clinical pathology residents. A page arrives on a pager screen, the resident calls back, picks what to say from four graded choices, and reads feedback. Includes a night on call mode, board-style questions framed by real calls, and a topic library.">
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1f283b; --ink:#f3f1ea; --muted:#9aa3b5; --line:#2b3550;
+    --gold:#f3c969; --blue2:#2a55d6; --green:#2fbf71; --red:#e2554f; --orange:#f0963c; --teal:#3cc7c0;
+    --lcd:#b9d48a; --lcdInk:#1d2a10; --fs:17px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+  body.big{--fs:21px} body.huge{--fs:26px}
+  a{color:var(--gold)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+  header .brand{font-weight:700;cursor:pointer}
+  header .brand small{color:var(--muted);font-weight:400;margin-left:8px}
+  header .right{display:flex;gap:8px;align-items:center}
+  main{max-width:980px;margin:0 auto;padding:16px}
+  button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;line-height:1.3}
+  button:hover{filter:brightness(1.12)} button:active{transform:scale(.98)}
+  button.primary{background:var(--blue2);border-color:var(--blue2)}
+  button.gold{background:var(--gold);color:#2a1d00;border-color:var(--gold);font-weight:700}
+  button.small{padding:6px 10px;font-size:.85em}
+  button:disabled{opacity:.4;cursor:default;filter:none}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .muted{color:var(--muted)} .hint{color:var(--muted);font-size:.85em}
+  h1,h2,h3{margin:.2em 0 .5em} h1{font-size:1.6em} h2{font-size:1.25em} h3{font-size:1.05em}
+  .pill{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.85em;margin:2px 4px 2px 0;cursor:pointer;user-select:none}
+  .pill.on{background:var(--blue2);border-color:var(--blue2)}
+  .note{border-left:3px solid var(--orange);padding:8px 12px;background:rgba(240,150,60,.08);border-radius:6px;font-size:.88em}
+
+  /* days */
+  .days{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+  .day{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+  .day .lbl{font-size:.75em;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);font-weight:700}
+  .day h3{margin:0}
+  .day .bar{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}
+  .day .bar i{display:block;height:100%;background:var(--green)}
+  .day .row{margin-top:auto}
+
+  /* pager */
+  .pager{max-width:460px;margin:24px auto;background:#23262d;border-radius:28px;padding:22px 22px 26px;box-shadow:0 10px 40px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.06);border:1px solid #3a3f4a}
+  .pager .top{display:flex;justify-content:space-between;align-items:center;color:#8c93a3;font-size:.75em;letter-spacing:.1em;margin-bottom:10px}
+  .pager .led{width:12px;height:12px;border-radius:50%;background:#3b1414}
+  .pager.ringing .led{background:#ff3b30;box-shadow:0 0 12px #ff3b30;animation:blink .6s steps(2) infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .pager.ringing{animation:buzz .25s linear 4}
+  @keyframes buzz{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+  .lcd{background:var(--lcd);color:var(--lcdInk);border-radius:10px;padding:14px 16px;font-family:"Consolas","Courier New",monospace;min-height:130px;box-shadow:inset 0 3px 8px rgba(0,0,0,.35)}
+  .lcd .hdr{display:flex;justify-content:space-between;font-size:.8em;border-bottom:1px dashed rgba(29,42,16,.4);padding-bottom:6px;margin-bottom:8px}
+  .lcd .msg{font-size:1.15em;font-weight:700;letter-spacing:.03em;word-break:break-word}
+  .pager .btns{display:flex;gap:10px;justify-content:center;margin-top:18px}
+
+  /* call */
+  .callhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .callhead .who{font-weight:700}
+  .tag{display:inline-block;font-size:.72em;text-transform:uppercase;letter-spacing:.08em;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .chat{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+  .bub{max-width:86%;padding:10px 14px;border-radius:14px;line-height:1.45}
+  .bub.them{background:var(--panel2);align-self:flex-start;border-top-left-radius:4px}
+  .bub.me{background:#203a7a;align-self:flex-end;border-top-right-radius:4px}
+  .bub .w{font-size:.72em;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+  .ask{font-weight:700;font-size:1.1em;margin:6px 0 10px}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{text-align:left;display:flex;gap:10px;align-items:flex-start;width:100%}
+  .opt .k{flex:0 0 auto;width:1.7em;height:1.7em;border-radius:6px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85em}
+  .opt.best{border-color:var(--green);background:rgba(47,191,113,.12)}
+  .opt.ok{border-color:var(--gold);background:rgba(243,201,105,.10)}
+  .opt.poor{border-color:var(--muted);opacity:.85}
+  .opt.unsafe{border-color:var(--red);background:rgba(226,85,79,.12)}
+  .opt.picked{outline:3px solid var(--ink);outline-offset:1px}
+  .opt .fb{display:block;font-size:.88em;color:var(--muted);margin-top:4px}
+  .grade{font-size:.7em;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-right:6px}
+  .grade.best{color:var(--green)} .grade.ok{color:var(--gold)} .grade.poor{color:var(--muted)} .grade.unsafe{color:var(--red)}
+  .think{border:1px dashed var(--line);border-radius:12px;padding:16px;text-align:center}
+
+  /* debrief */
+  .deb h3{margin-top:14px;color:var(--teal)}
+  .deb ul{margin:4px 0 0;padding-left:1.2em}
+  .score{font-size:1.4em;font-weight:800;color:var(--gold)}
+  .flag{color:var(--red);font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:.9em}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  textarea{width:100%;min-height:150px;font:inherit;font-size:.85em;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+  select{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+  .center{text-align:center}
+  .hero h1{margin-top:0}
+  .how{margin:6px 0 0;padding-left:22px;line-height:1.8}
+  button.day{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%}
+  button.day:hover,a.day:hover{border-color:var(--gold)}
+  a.day{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-decoration:none;color:inherit}
+  .ladderday{border-color:var(--teal)}
+  button.day .bar{display:block;width:100%}
+  .more{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+  .tile{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:14px 16px;font-size:1.05em}
+  .settings summary{cursor:pointer;font-weight:600}
+  details summary{cursor:pointer}
+  /* day screen */
+  .plist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .prow{display:flex;gap:12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);cursor:pointer}
+  .prow input{width:18px;height:18px;flex:0 0 auto}
+  .prow .pmain{flex:1;display:flex;flex-direction:column;min-width:0}
+  .prow .pside{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto}
+  .mono{font-family:"Consolas","Courier New",monospace;font-size:.92em}
+  .donetag{background:var(--green);color:#06301a;font-weight:700;font-size:.75em;border-radius:999px;padding:1px 8px}
+  .stickybar{position:sticky;bottom:10px;text-align:center;padding:8px}
+  .stickybar button{font-size:1.1em;padding:12px 32px;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+  /* page Q bank */
+  .qbcard{border-color:var(--teal)}
+  .qpager{max-width:760px}
+  .lcd .qmsg{font-size:1.02em;font-weight:600;letter-spacing:0;line-height:1.45}
+  .blank{border-bottom:2px solid var(--lcdInk);padding:0 .3em}
+  .qopts{max-width:760px;margin:0 auto}
+  .lcd .qsit{font-size:.95em;font-weight:400;letter-spacing:0;line-height:1.45;margin-bottom:8px}
+  .qdiv{font-size:.7em;letter-spacing:.15em;font-weight:700;border-top:1px dashed var(--lcdInk);padding-top:6px;margin-bottom:4px;opacity:.75}
+  .libl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+  .libitem{text-align:left;display:flex;flex-direction:column;gap:3px;padding:10px 12px}
+  .lead{font-size:1.08em}
+  .pearls li::marker{content:"★ ";color:var(--gold)}
+  .ref{margin-top:10px;font-size:.88em;overflow-x:auto}
+  .ref .xh{font-weight:700;color:var(--teal);margin:6px 0}
+  .ref table{border-collapse:collapse;width:100%;background:#fff;color:#111;border-radius:6px;overflow:hidden}
+  .ref th,.ref td{border:1px solid #ccd;padding:4px 7px;color:#111}
+  .ref th{background:#eef1f8}
+  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--gold);color:#2a1d00;padding:8px 16px;border-radius:999px;font-weight:700;display:none;z-index:20}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand" onclick="home()" title="Simulator start">CP Pager Simulator <small id="crumb">orientation level</small></div>
+  <div class="right">
+    <a href="index.html" class="homebtn"><button class="small" title="CP Bootcamp home page">🏠 Home</button></a>
+    <button class="small" id="mute" onclick="toggleMute()" title="Pager sound">🔔</button>
+    <button class="small" onclick="toggleSize()" title="Text size">A A</button>
+  </div>
+</header>
+<main id="app"></main>
+<div id="toast"></div>
+
+<script src="data/pages.js"></script>
+<script src="data/pages_board.js"></script>
+<script src="data/index.js"></script>
+<script src="data/library.js"></script>
+<script>
+/* ================= state ================= */
+var P = window.PAGER || {days:[],scenarios:[]};
+var app = document.getElementById('app');
+var store = {
+  get:function(k,d){ try{ var v=localStorage.getItem('cppager.'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
+  set:function(k,v){ try{ localStorage.setItem('cppager.'+k, JSON.stringify(v)); }catch(e){} }
+};
+var done = store.get('done', {});          // id -> best points
+var muted = store.get('muted', false);
+var room = store.get('room', true);        // "think first" for group sessions
+var S = null;                              // current run
+var V = 'home';
+var PTS = {best:2, ok:1, poor:0, unsafe:0};
+var GRADE = {best:'Best', ok:'Acceptable', poor:'Not helpful', unsafe:'Unsafe'};
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function dayOf(k){ for(var i=0;i<P.days.length;i++) if(P.days[i].key===k) return P.days[i]; return {name:k,label:''}; }
+function byDay(k){ return P.scenarios.filter(function(s){ return s.day===k; }); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function toast(t){ var e=document.getElementById('toast'); e.textContent=t; e.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(function(){ e.style.display='none'; },1800); }
+function maxPts(s){ return s.steps.length*2; }
+function toggleSize(){ var b=document.body; if(b.classList.contains('huge')){ b.classList.remove('huge'); } else if(b.classList.contains('big')){ b.classList.remove('big'); b.classList.add('huge'); } else b.classList.add('big'); }
+function toggleMute(){ muted=!muted; store.set('muted',muted); document.getElementById('mute').textContent = muted?'🔕':'🔔'; }
+document.getElementById('mute').textContent = muted?'🔕':'🔔';
+
+var actx=null;
+function beep(){
+  if(muted) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.22,0.44].forEach(function(t){
+      var o=actx.createOscillator(), g=actx.createGain();
+      o.type='square'; o.frequency.value=2900; g.gain.value=0.04;
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime+t); o.stop(actx.currentTime+t+0.13);
+    });
+  }catch(e){}
+}
+
+/* ================= home ================= */
+function home(){
+  V='home'; S=null;
+  document.getElementById('crumb').textContent='';
+  var h='';
+
+  h+='<div class="days">';
+  P.days.forEach(function(d){
+    var list=byDay(d.key), n=list.length, c=list.filter(function(s){ return done[s.id]!=null; }).length;
+    h+='<button class="day" onclick="openDay(\''+d.key+'\')"><span class="lbl">'+esc(d.label)+'</span><h3>'+esc(d.name)+'</h3>'+
+       '<span class="bar"><i style="width:'+(n?Math.round(100*c/n):0)+'%"></i></span>'+
+       '<span class="hint">'+c+' of '+n+' done</span></button>';
+  });
+  h+='</div>';
+
+  h+='<div class="more">'+
+     '<button class="tile" onclick="nightSetup()"><b>🌙 Night on call</b><span class="hint">A mix of pages from any day</span></button>'+
+     '</div>';
+
+  h+='<details class="card settings"><summary>Settings and more</summary>'+
+     '<label class="row" style="margin-top:10px"><input type="checkbox" id="room" '+(room?'checked':'')+' onchange="room=this.checked;store.set(\'room\',room)"> '+
+     '<span><b>Group mode</b>: hide the choices until the room has discussed (for a projector).</span></label>'+
+     '<div class="row" style="margin-top:10px"><button class="small" onclick="if(confirm(\'Clear progress on this device?\')){done={};store.set(\'done\',done);home();}">Reset progress</button>'+
+     '</div></details>';
+  h+='<p class="hint center">Teaching tool, not hospital policy. On a real call, when in doubt, call your attending.</p>';
+  app.innerHTML=h;
+  window.scrollTo(0,0);
+}
+function nightSetup(){
+  V='nightsetup'; document.getElementById('crumb').textContent='Night on call';
+  var h='<div class="card"><div class="callhead"><h1 style="margin:0">🌙 Night on call</h1><button class="small" onclick="home()">← Back</button></div>'+
+     '<p>Pages arrive one after another through a night shift.</p>'+
+     '<h3>Days to include</h3><div id="nightdays">';
+  P.days.forEach(function(d){ h+='<span class="pill on" data-k="'+d.key+'" onclick="this.classList.toggle(\'on\')">'+esc(d.name)+'</span>'; });
+  h+='</div><div class="row" style="margin-top:14px"><label>Number of pages <select id="nightn"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></label>'+
+     '<button class="gold" onclick="startNight()">Start</button></div></div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+}
+
+/* ================= day screen: pick pages by category ================= */
+function boardFor(id){ return (window.PAGER_BOARD && PAGER_BOARD[id]) || []; }
+function openDay(k){
+  V='day';
+  var d=dayOf(k), list=byDay(k);
+  document.getElementById('crumb').textContent=d.label+' · '+d.name;
+  var cats=d.cats || [];
+  list.forEach(function(s){ if(cats.indexOf(s.cat)<0) cats.push(s.cat); });
+  var h='<div class="card"><div class="callhead"><h1 style="margin:0">'+esc(d.name)+'</h1><button class="small" onclick="home()">← Back</button></div>'+
+        '<p>Check the pages you want, then press <b>Start</b>.</p>'+
+        '<div class="row"><button class="small" onclick="daySel(true)">Select all</button><button class="small" onclick="daySel(false)">Select none</button></div></div>';
+  cats.forEach(function(c,ci){
+    var inCat=list.filter(function(s){ return s.cat===c; });
+    if(!inCat.length) return;
+    h+='<div class="card"><div class="callhead"><h3 style="margin:0">'+esc(c)+'</h3><button class="small" onclick="catSel('+ci+')">Select these</button></div><div class="plist" data-cat="'+ci+'">';
+    inCat.forEach(function(s){
+      h+='<label class="prow"><input type="checkbox" value="'+s.id+'" checked onchange="dayCount()">'+
+         '<span class="pmain"><b>'+esc(s.title)+'</b><span class="hint">from '+esc(s.from)+'</span></span>'+
+         (done[s.id]!=null?'<span class="donetag">✓ done</span>':'')+'</label>';
+    });
+    h+='</div></div>';
+  });
+  h+='<div class="stickybar"><button class="gold" id="daygo" onclick="dayStart(\''+k+'\')">Start</button></div>';
+  app.innerHTML=h; dayCount(); window.scrollTo(0,0);
+}
+function dayBoxes(){ return Array.prototype.slice.call(document.querySelectorAll('.plist input[type=checkbox]')); }
+function daySel(v){ dayBoxes().forEach(function(b){ b.checked = v==='new' ? done[b.value]==null : v; }); dayCount(); }
+function catSel(ci){ var bs=document.querySelectorAll('.plist[data-cat="'+ci+'"] input'), all=Array.prototype.every.call(bs,function(b){ return b.checked; }); bs.forEach(function(b){ b.checked=!all; }); dayCount(); }
+function daySelected(){ return dayBoxes().filter(function(b){ return b.checked; }).map(function(b){ return b.value; }); }
+function dayCount(){ var n=daySelected().length; var g=document.getElementById('daygo'); if(g){ g.disabled=!n; g.textContent='Start '+n+' page'+(n===1?'':'s'); } }
+function dayStart(k){
+  var ids=daySelected(); if(!ids.length){ toast('Pick at least one page'); return; }
+  var list=byDay(k).filter(function(s){ return ids.indexOf(s.id)>=0; });
+  S={kind:'day', day:k, title:dayOf(k).name, queue:list, i:0, log:[], clock:null};
+  showPage();
+}
+function dayBoard(k){
+  var ids=daySelected(); if(!ids.length){ toast('Pick at least one page'); return; }
+  qbStart({ids:ids, linked:true, deck:3, title:dayOf(k).name+': board questions', back:function(){ openDay(k); }});
+}
+
+/* ================= runs ================= */
+function startNight(){
+  var keys=Array.prototype.map.call(document.querySelectorAll('#nightdays .pill.on'),function(p){ return p.getAttribute('data-k'); });
+  if(!keys.length){ toast('Pick at least one day'); return; }
+  var n=+document.getElementById('nightn').value;
+  var pool=shuffle(P.scenarios.filter(function(s){ return keys.indexOf(s.day)>=0; })).slice(0,n);
+  // night clock: spread pages from 17:30 to 06:30, in order
+  var start=17*60+30, end=30*60+30, times=[];
+  for(var i=0;i<pool.length;i++) times.push(start+Math.round((end-start)*(i+Math.random()*0.8)/pool.length));
+  S={kind:'night', title:'Night on call', queue:pool, i:0, log:[], clock:times};
+  showPage();
+}
+function pageTime(){
+  if(!S.clock) return S.queue[S.i].time;
+  var m=S.clock[S.i]%(24*60); return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2);
+}
+
+/* ================= pager screen ================= */
+function showPage(){
+  V='pager';
+  var s=S.queue[S.i];
+  document.getElementById('crumb').textContent=S.title+' · page '+(S.i+1)+' of '+S.queue.length;
+  S.cur={s:s, step:0, pts:0, flags:0, picks:[], chat:[], time:pageTime(), revealed:false, opts:null};
+  app.innerHTML=
+    '<div class="pager ringing" id="pg"><div class="top"><span>CP ON CALL</span><span class="led"></span></div>'+
+    '<div class="lcd"><div class="hdr"><span>'+esc(S.cur.time)+'</span><span>'+esc(s.from)+'</span></div>'+
+    '<div class="msg">'+esc(s.page)+'</div></div>'+
+    '<div class="btns"><button class="gold" onclick="callBack()">Call back</button></div></div>'+
+    '<p class="hint center">New page. Press <b>Call back</b> to answer it.</p>';
+  beep();
+  window.scrollTo(0,0);
+}
+function callBack(){
+  S.cur.chat=[{w:'you', t:'You call back.'}];
+  sayStep();
+  V='call'; renderCall();
+}
+
+/* ================= call screen ================= */
+function renderCall(){
+  var c=S.cur, s=c.s, st=s.steps[c.step];
+  if(!c.opts) c.opts=shuffle(st.options);
+  var h='<div class="callhead"><div><div class="who">'+esc(s.from)+' · '+esc(c.time)+'</div><div class="hint">'+esc(s.page)+'</div></div>'+
+        '<span class="tag">'+esc(dayOf(s.day).name)+' · step '+(c.step+1)+' of '+s.steps.length+'</span></div>';
+  h+='<div class="chat">';
+  c.chat.forEach(function(m){ if(m.w==='you') h+='<div class="bub me"><div class="w">You</div>'+esc(m.t)+'</div>'; else h+='<div class="bub them"><div class="w">'+esc(s.from)+'</div>'+esc(m.t)+'</div>'; });
+  h+='</div>';
+  h+='<div class="card"><div class="ask">'+esc(st.ask)+'</div>';
+  if(room && !c.revealed && !c.showOpts){
+    h+='<div class="think"><p>What would you say or do? Discuss, then show the choices.</p><button class="primary" onclick="S.cur.showOpts=true;renderCall()">Show choices</button></div>';
+  } else {
+    h+='<div class="opts">';
+    c.opts.forEach(function(o,i){
+      var cls='opt'; if(c.revealed){ cls+=' '+o.g; if(c.pickIdx===i) cls+=' picked'; }
+      h+='<button class="'+cls+'" '+(c.revealed?'disabled style="opacity:1;cursor:default"':'onclick="pick('+i+')"')+'><span class="k">'+(i+1)+'</span><span>'+
+         (c.revealed?'<span class="grade '+o.g+'">'+GRADE[o.g]+'</span>':'')+esc(o.t)+
+         (c.revealed?'<span class="fb">'+esc(o.fb)+'</span>':'')+'</span></button>';
+    });
+    h+='</div>';
+    if(c.revealed){
+      var last=c.step===s.steps.length-1;
+      h+='<div class="row" style="margin-top:12px"><button class="gold" onclick="nextStep()">'+(last?'Debrief':'Continue the call')+' (Enter)</button></div>';
+    } else h+='<p class="hint">Pick the best answer.</p>';
+  }
+  h+='</div>';
+  app.innerHTML=h;
+  var b=app.querySelector('.card'); if(b && c.revealed) b.scrollIntoView({block:'nearest'});
+}
+function sayStep(){
+  var c=S.cur, st=c.s.steps[c.step];
+  if(st.say) c.chat.push({w:'them', t:st.say});
+}
+function pick(i){
+  var c=S.cur; if(c.revealed) return;
+  var o=c.opts[i];
+  c.pickIdx=i; c.revealed=true;
+  c.pts+=PTS[o.g]; if(o.g==='unsafe') c.flags++;
+  c.picks.push({ask:c.s.steps[c.step].ask, t:o.t, g:o.g});
+  renderCall();
+}
+function nextStep(){
+  var c=S.cur;
+  var o=c.opts[c.pickIdx];
+  c.chat.push({w:'you', t:o.g==='best'?o.t:'(Best answer) '+bestOf(c.s.steps[c.step]).t});
+  c.step++;
+  c.opts=null; c.revealed=false; c.showOpts=false; c.pickIdx=null;
+  if(c.step>=c.s.steps.length){ debrief(); return; }
+  sayStep(); renderCall();
+}
+function bestOf(st){ for(var i=0;i<st.options.length;i++) if(st.options[i].g==='best') return st.options[i]; return st.options[0]; }
+
+/* ================= debrief ================= */
+function debrief(){
+  V='debrief';
+  var c=S.cur, s=c.s, mx=maxPts(s);
+  if(done[s.id]==null || c.pts>done[s.id]) done[s.id]=c.pts;
+  store.set('done',done);
+  S.log.push({id:s.id, time:c.time, from:s.from, title:s.title, day:s.day, pts:c.pts, max:mx, flags:c.flags, picks:c.picks, doc:s.doc});
+  renderDebrief();
+}
+function renderDebrief(){
+  V='debrief';
+  var c=S.cur, s=c.s, mx=maxPts(s);
+  var h='<div class="card deb"><div class="callhead"><h2 style="margin:0">'+esc(s.title)+'</h2><span class="score">'+c.pts+' / '+mx+'</span></div>';
+  if(c.flags) h+='<p class="flag">⚠ '+c.flags+' unsafe choice'+(c.flags>1?'s':'')+'. Review below.</p>';
+  h+='<h3>Your answers</h3><ul>';
+  c.picks.forEach(function(p){ h+='<li><span class="grade '+p.g+'">'+GRADE[p.g]+'</span>'+esc(p.t)+'</li>'; });
+  h+='</ul><h3>Key points</h3><ul>'+s.teach.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>';
+  h+='<h3>Call your attending if</h3><p>'+esc(s.escalate)+'</p>';
+  h+='<h3>What to write in your log</h3><p>'+esc(s.doc)+'</p>';
+  if(s.local) h+='<p class="note"><b>Check your hospital\'s rules:</b> '+esc(s.local.replace(/^\[LOCAL\]\s*/,''))+'</p>';
+  h+='<div class="row" style="margin-top:14px"><button onclick="qbFromPage()">❓ Quiz me on this</button>'+topicsOf(s).slice(0,1).map(function(k){ return '<button onclick="libOpen(\''+k+'\',renderDebrief)">📖 Read about this</button>'; }).join('')+'</div>';
+  var more=S.i<S.queue.length-1;
+  h+='<div class="row" style="margin-top:14px"><button class="gold" onclick="nextPage()">'+(more?'Next page':'Finish')+'</button></div></div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+}
+function nextPage(){
+  if(S.i<S.queue.length-1){ S.i++; showPage(); } else summary();
+}
+
+/* ================= summary ================= */
+function summary(){
+  V='summary';
+  var tot=0, mx=0, fl=0;
+  S.log.forEach(function(l){ tot+=l.pts; mx+=l.max; fl+=l.flags; });
+  var h='<div class="card"><h2>'+esc(S.title)+': finished</h2>'+
+        '<p><span class="score">'+tot+' / '+mx+'</span> &nbsp; '+S.log.length+' pages'+(fl?' · <span class="flag">'+fl+' unsafe choice'+(fl>1?'s':'')+'</span>':' · no unsafe choices')+'</p>'+
+        '<table><tr><th>Time</th><th>From</th><th>Page</th><th>Score</th></tr>';
+  S.log.forEach(function(l){ h+='<tr><td>'+esc(l.time)+'</td><td>'+esc(l.from)+'</td><td>'+esc(l.title)+'<div class="hint">'+esc(dayOf(l.day).name)+'</div></td><td>'+l.pts+'/'+l.max+(l.flags?' <span class="flag">⚠</span>':'')+'</td></tr>'; });
+  h+='</table></div>';
+  h+='<div class="card"><h3>Sample call log</h3><textarea id="logtxt" readonly>'+esc(logText())+'</textarea>'+
+     '<div class="row" style="margin-top:8px"><button class="small" onclick="copyLog()">Copy log</button>'+
+     (S.day?'<button class="primary" onclick="openDay(\''+S.day+'\')">Back to '+esc(dayOf(S.day).name)+'</button>':'')+
+     '<button onclick="qbStart({ids:S.log.map(function(l){return l.id;}),linked:true,deck:2,tier:\'both\',title:\'Quiz\',back:home})">❓ Quiz me on these</button>'+
+     '<button class="small" onclick="home()">Home</button></div></div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+}
+function logText(){
+  return S.log.map(function(l){ return l.time+'  '+l.from+' — '+l.title+'\n   Log: '+l.doc; }).join('\n\n');
+}
+function copyLog(){ var t=document.getElementById('logtxt'); t.select(); try{ navigator.clipboard.writeText(t.value).then(function(){ toast('Copied'); }); }catch(e){ document.execCommand('copy'); toast('Copied'); } }
+
+/* ================= PAGE Q BANK ================= */
+/* Board-style questions delivered as pages from an attending. Two sources:
+   - linked: written for each scenario (data/pages_board.js)
+   - deck:   multiple-choice questions from the CP question bank (data/bank_*.js), drawn from the
+             modules each scenario names in `deeper`, or from the day's domains */
+var DAY_DOMS={basics:['Lab Management'], tm:['Transfusion','Blood Groups','Apheresis'], chem:['Clinical Chemistry','Urinalysis'], micro:['Microbiology'], coag:['Coagulation'], heme:['Hematology','Hematopathology','Molecular and Oncology']};
+var SENDER={'Lab Management':'Lab director','Transfusion':'TM attending','Blood Groups':'TM attending','Apheresis':'Apheresis attending','Clinical Chemistry':'Chem attending','Urinalysis':'Chem attending','Microbiology':'Micro director','Coagulation':'Coag attending','Hematology':'Heme attending','Hematopathology':'Hemepath attending','Molecular and Oncology':'Molecular director','Immunology':'Immunology attending'};
+var DAY_SENDER={basics:'Lab director', tm:'TM attending', chem:'Chem attending', micro:'Micro director', coag:'Coag attending', heme:'Heme attending'};
+var QB=null;
+var qbUsed=new Set(store.get('qbused',[]));
+function plainText(s){ return String(s==null?'':s).replace(/<[^>]+>/g,''); }
+function blankify(html){ return String(html).replace(/_{4,}/g,'<span class="blank">______</span>'); }
+function lengthTell(mc){ var la=plainText(mc[0]).length, mx=0, mn=1e9; for(var i=1;i<mc.length;i++){ var l=plainText(mc[i]).length; if(l>mx)mx=l; if(l<mn)mn=l; } return la>2*mx || (mn>0 && la*2<mn); }
+function loadBanks(doms){
+  var idx=(window.CPINDEX&&CPINDEX.domains)||[];
+  return Promise.all(doms.map(function(n){
+    if(window.CPBANK && CPBANK[n]) return Promise.resolve();
+    var d=idx.filter(function(x){ return x.name===n; })[0]; if(!d) return Promise.resolve();
+    return new Promise(function(res){ var s=document.createElement('script'); s.src=d.file; s.onload=res; s.onerror=res; document.head.appendChild(s); });
+  }));
+}
+function deckPool(mods, doms, tier){
+  var out=[];
+  (doms||[]).forEach(function(dn){
+    ((window.CPBANK&&CPBANK[dn])||[]).forEach(function(q){
+      if(!q.mc || (q.mcq||0)<3 || lengthTell(q.mc)) return;
+      if(tier && tier!=='both' && q.tier!==tier) return;
+      if(mods && !mods.some(function(m){ return m[0]===q.dom && m[1]===q.modName; })) return;
+      out.push(q);
+    });
+  });
+  return out;
+}
+function takeFresh(pool, n){
+  var fresh=pool.filter(function(q){ return !qbUsed.has(q.id); });
+  if(fresh.length<n){ pool.forEach(function(q){ qbUsed.delete(q.id); }); fresh=pool.slice(); }
+  var out=shuffle(fresh).slice(0,n);
+  out.forEach(function(q){ qbUsed.add(q.id); });
+  store.set('qbused', Array.from(qbUsed).slice(-4000));
+  return out;
+}
+function nightTime(){ var m=(18*60+Math.floor(Math.random()*13*60))%(24*60); return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2); }
+function linkedItem(sid, b){
+  var s=P.scenarios.filter(function(x){ return x.id===sid; })[0];
+  var opts=shuffle([{t:esc(b.a),ok:true}].concat(b.w.map(function(w){ return {t:esc(w),ok:false}; })));
+  return {sit:esc(b.sit||''), text:blankify(esc(b.q)), opts:opts, why:'<b>'+esc(b.a)+'.</b> '+esc(b.why), sender:DAY_SENDER[s.day], time:nightTime(), topics:topicsOf(s), src:{type:'linked', sid:sid, title:s.title, day:s.day}};
+}
+var STOP=' about above after again against among because before being below between could doesn during either every first found given group having might never normal often other patient patients result results sample samples should since still their there these those through under until usually which while would'.split(' ');
+function words(t){ var o={}; String(t).toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9]+/g,' ').split(' ').forEach(function(w){ if(w.length>=5 && STOP.indexOf(w)<0) o[w]=1; }); return o; }
+var PAGEWORDS={};
+function pageWords(s){ if(!PAGEWORDS[s.id]){ var t=[s.title,s.page,s.teach.join(' '),s.escalate].concat(s.steps.map(function(x){ return (x.say||'')+' '+bestOf(x).t; })).concat(boardFor(s.id).map(function(b){ return b.sit+' '+b.q+' '+b.a+' '+b.why; })).join(' '); PAGEWORDS[s.id]=words(t); } return PAGEWORDS[s.id]; }
+/* best page for a bank question: same module, most shared key words (at least 2) */
+function hostFor(q, pages){
+  var qw=Object.keys(words(q.clue+' '+q.ans)), best=null, bs=1;
+  pages.forEach(function(s){ if(!(s.deeper||[]).some(function(d){ return d[0]===q.dom && d[1]===q.modName; })) return;
+    var pw=pageWords(s), n=qw.filter(function(w){ return pw[w]; }).length; if(n>bs || (n===bs && best && Math.random()<.5 && n>1)){ if(n>bs) bs=n; best=s; } });
+  return bs>=2 ? best : null;
+}
+function scen(id){ return P.scenarios.filter(function(x){ return x.id===id; })[0]; }
+function topicsOf(s){ return (s.deeper||[]).map(function(d){ return d[0]+'|'+d[1]; }).filter(function(k){ return window.CPLIB && CPLIB[k]; }); }
+function deckSit(s){ return 'Earlier tonight, '+esc(s.from)+' paged you: <span class="mono">“'+esc(s.page)+'”</span> ('+esc(s.title)+'). Your attending follows up on the topic behind it.'; }
+function deckItem(q, sid){
+  var opts=shuffle(q.mc.map(function(o,i){ return {t:o, ok:i===0}; }));
+  var s=scen(sid), tk=q.dom+'|'+q.modName, tp=topicsOf(s); if(tp.indexOf(tk)>=0){ tp.splice(tp.indexOf(tk),1); tp.unshift(tk); }
+  return {sit:deckSit(s), topics:tp, text:blankify(q.clue), opts:opts, why:'<b>'+q.ans+'</b>'+(q.extra?'<div class="ref">'+q.extra+'</div>':''), sender:SENDER[q.dom]||'Attending', time:nightTime(), src:{type:'deck', dom:q.dom, mod:q.modName, tier:q.tier, id:q.id, sid:sid}};
+}
+/* rotations (from the CP Bootcamp home page, Rotation tab): which pages and question domains belong to each */
+var ROTS={
+  chem: {n:'Chemistry', days:['chem'], doms:['Clinical Chemistry','Urinalysis']},
+  micro:{n:'Microbiology', days:['micro'], doms:['Microbiology']},
+  tm:   {n:'Blood bank and transfusion', days:['tm'], doms:['Transfusion','Blood Groups','Apheresis']},
+  hp:   {n:'Heme path', days:['heme'], doms:['Hematology','Hematopathology']},
+  mp:   {n:'Molecular path', days:null, doms:['Molecular and Oncology']},
+  coag: {n:'Coagulation', days:['coag'], doms:['Coagulation']}
+};
+var ROT=null;   // current rotation filter, or null for everything
+function rotPages(r){ return P.scenarios.filter(function(s){
+  if(r.days && r.days.indexOf(s.day)<0) return false;
+  if(!r.days) return (s.deeper||[]).some(function(d){ return r.doms.indexOf(d[0])>=0; });
+  return true; }); }
+function rotTopics(r){ return Object.keys(window.CPLIB||{}).filter(function(k){ return r.doms.indexOf(k.split('|')[0])>=0; }); }
+function backHome(){ if(window.ENTRY) location.href='index.html#rot-'+(ROT?ROT.k:'all'); else home(); }
+function tierPick(el){ document.querySelectorAll('#qbtier .pill').forEach(function(p){ p.classList.remove('on'); }); el.classList.add('on'); }
+function qbSetup(){
+  V='qbsetup';
+  document.getElementById('crumb').textContent='Board questions'+(ROT?' · '+ROT.n:'');
+  var sv=store.get('qbsetup',{days:P.days.map(function(d){ return d.key; }), linked:true, deck:true, tier:'both', n:10});
+  var h='<div class="card"><div class="callhead"><h1 style="margin:0">❓ Board questions'+(ROT?' · '+esc(ROT.n):'')+'</h1><button class="small" onclick="backHome()">← Back</button></div>'+
+        '<p>Each question starts with a real call, then asks a board-style question about it.</p>'+
+        (ROT?'<div id="qbdays" style="display:none">':'<h3>Days to include</h3><div id="qbdays">');
+  if(!ROT) P.days.forEach(function(d){ h+='<span class="pill'+(sv.days.indexOf(d.key)>=0?' on':'')+'" data-k="'+d.key+'" onclick="this.classList.toggle(\'on\')">'+esc(d.name)+'</span>'; });
+  h+='</div><div class="row" style="margin-top:14px"><label>Number of questions <select id="qbn">'+[10,20,40].map(function(n){ return '<option'+(sv.n==n?' selected':'')+'>'+n+'</option>'; }).join('')+'</select></label>'+
+     '<button class="gold" onclick="qbGo()">Start</button></div>'+
+     '<h3 style="margin-top:14px">Tier</h3><div id="qbtier">'+[['core','Core only'],['both','Core and Depth'],['depth','Depth only']].map(function(t){ return '<span class="pill'+(sv.tier===t[0]?' on':'')+'" data-k="'+t[0]+'" onclick="tierPick(this)">'+t[1]+'</span>'; }).join('')+'</div>'+
+     '<details style="margin-top:14px"><summary class="hint">More options</summary>'+
+     '<label class="row"><input type="checkbox" id="qblinked" '+(sv.linked?'checked':'')+'> Questions written for each page</label>'+
+     '<label class="row"><input type="checkbox" id="qbdeck" '+(sv.deck?'checked':'')+'> Questions from the full CP question bank</label>'+
+     '</details></div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+}
+function qbGo(){
+  var days=Array.prototype.map.call(document.querySelectorAll('#qbdays .pill.on'),function(p){ return p.getAttribute('data-k'); });
+  var linked=document.getElementById('qblinked').checked, deck=document.getElementById('qbdeck').checked;
+  var tp=document.querySelector('#qbtier .pill.on'), tier=tp?tp.getAttribute('data-k'):'both', n=+document.getElementById('qbn').value;
+  if(!ROT && !days.length){ toast('Pick at least one day'); return; }
+  if(!linked && !deck){ toast('Pick at least one question source'); return; }
+  if(ROT){ qbStart({pages:rotPages(ROT), doms:ROT.doms, linked:linked, deck:deck?n:0, tier:tier, n:n, title:'Board questions · '+ROT.n, back:qbSetup}); return; }
+  store.set('qbsetup',{days:days, linked:linked, deck:deck, tier:tier, n:n});
+  qbStart({days:days, linked:linked, deck:deck?n:0, tier:tier, n:n, title:'Board questions', back:qbSetup});
+}
+/* opt: {ids|days, linked, deck (how many deck questions; per page when ids given), tier, n, title, back} */
+function qbStart(opt){
+  var scen=opt.ids ? P.scenarios.filter(function(s){ return opt.ids.indexOf(s.id)>=0; }) : opt.pages ? opt.pages : P.scenarios.filter(function(s){ return opt.days.indexOf(s.day)>=0; });
+  var lnk=[];
+  if(opt.linked) scen.forEach(function(s){ boardFor(s.id).forEach(function(b){ lnk.push(linkedItem(s.id,b)); }); });
+  var doms={}; scen.forEach(function(s){ (s.deeper||[]).forEach(function(d){ doms[d[0]]=1; }); });
+  doms=Object.keys(doms);
+  if(opt.doms) doms=doms.filter(function(x){ return opt.doms.indexOf(x)>=0; });
+  app.innerHTML='<div class="card">Loading questions…</div>';
+  V='qbload'; var tok=qbStart.tok=(qbStart.tok||0)+1;
+  var need=opt.deck>0 ? loadBanks(doms) : Promise.resolve();
+  need.then(function(){
+    if(V!=='qbload' || tok!==qbStart.tok) return; // user left while loading
+    var dk=[];
+    if(opt.deck>0){
+      if(opt.ids){ scen.forEach(function(s){ takeFresh(deckPool(s.deeper, doms, opt.tier).filter(function(q){ return hostFor(q,[s]); }), opt.deck).forEach(function(q){ dk.push(deckItem(q, s.id)); }); }); }
+      else { var mods=[]; scen.forEach(function(s){ (s.deeper||[]).forEach(function(d){ mods.push(d); }); });
+             var want=opt.linked ? Math.ceil(opt.n/2) : opt.n;
+             var cands=deckPool(mods, doms, opt.tier).map(function(q){ return {q:q, h:hostFor(q, scen)}; }).filter(function(c){ return c.h; });
+             var byId={}; cands.forEach(function(c){ byId[c.q.id]=c.h; });
+             takeFresh(cands.map(function(c){ return c.q; }), want).forEach(function(q){ dk.push(deckItem(q, byId[q.id].id)); }); }
+    }
+    var items;
+    if(opt.ids){ // page mode: keep each page's linked questions next to its bank questions
+      items=[]; scen.forEach(function(s){ lnk.filter(function(x){ return x.src.sid===s.id; }).concat(dk.filter(function(x){ return x.src.sid===s.id; })).forEach(function(x){ items.push(x); }); });
+    } else {
+      var nl=opt.deck>0 ? opt.n-dk.length : opt.n;
+      items=shuffle(shuffle(lnk).slice(0,Math.max(0,nl)).concat(dk)).slice(0,opt.n);
+    }
+    if(!items.length){ app.innerHTML='<div class="card"><h2>No questions found</h2><p>Try more days or both sources.</p><button onclick="('+(opt.back?'QB.back':'home')+')()">Back</button></div>'; QB={back:opt.back}; return; }
+    QB={items:items, i:0, right:0, answered:[], title:opt.title, back:opt.back||home};
+    qbRender(true);
+  });
+}
+function qbRender(ring){
+  V='qb';
+  var it=QB.items[QB.i];
+  document.getElementById('crumb').textContent=QB.title+' · question '+(QB.i+1)+' of '+QB.items.length;
+  var h='<div class="pager qpager'+(ring?' ringing':'')+'"><div class="top"><span>BOARD QUESTION</span><span class="led"></span></div>'+
+        '<div class="lcd"><div class="hdr"><span>'+esc(it.time)+'</span><span>'+esc(it.sender)+'</span></div><div class="msg qsit">'+it.sit+'</div><div class="qdiv">QUESTION</div><div class="msg qmsg">'+it.text+'</div></div></div>';
+  h+='<div class="opts qopts">';
+  it.opts.forEach(function(o,i){
+    var cls='opt';
+    if(it.picked!=null){ if(o.ok) cls+=' best'; else if(it.picked===i) cls+=' unsafe'; else cls+=' poor'; }
+    h+='<button class="'+cls+'" '+(it.picked!=null?'disabled style="opacity:1;cursor:default"':'onclick="qbAnswer('+i+')"')+'><span class="k">'+'ABCD'[i]+'</span><span>'+o.t+'</span></button>';
+  });
+  h+='</div>';
+  if(it.picked!=null){
+    var ok=it.opts[it.picked].ok;
+    h+='<div class="card deb" style="margin-top:12px"><div class="callhead"><h3 style="margin:0;color:'+(ok?'var(--green)':'var(--red)')+'">'+(ok?'Correct':'Not quite')+'</h3><span class="hint">'+QB.right+' of '+(QB.answered.length)+' right</span></div>'+
+       '<div>'+it.why+'</div>';
+    var sid=it.src.sid;
+    h+='<div class="libl">'+(it.topics&&it.topics.length?'<button class="small" onclick="libOpen(\''+it.topics[0]+'\',function(){ qbRender(false); })">📖 Read about this</button>':'')+
+       (sid?'<button class="small" onclick="qbPractice(\''+sid+'\')">📟 Practice the page</button>':'')+'</div>';
+    h+='<div class="row" style="margin-top:12px"><button class="gold" onclick="qbNext()">'+(QB.i<QB.items.length-1?'Next question':'Finish')+'</button><button class="small" onclick="qbSummary()">Stop</button></div></div>';
+  } else h+='<div class="row" style="margin-top:10px"><span style="flex:1"></span><button class="small" onclick="qbSummary()">Stop</button></div>';
+  app.innerHTML=h;
+  if(ring){ beep(); window.scrollTo(0,0); }
+}
+function qbAnswer(i){
+  var it=QB.items[QB.i]; if(it.picked!=null) return;
+  it.picked=i; var ok=it.opts[i].ok; if(ok) QB.right++;
+  QB.answered.push(it); qbRender(false);
+}
+function qbNext(){ if(QB.i<QB.items.length-1){ QB.i++; qbRender(true); } else qbSummary(); }
+function qbSummary(){
+  V='qbsum';
+  var miss=QB.answered.filter(function(it){ return !it.opts[it.picked].ok; });
+  var h='<div class="card"><h2>'+QB.right+' of '+QB.answered.length+' correct</h2>';
+  if(miss.length){
+    h+='<h3>Questions you missed</h3><table><tr><th>Question</th><th>Answer</th></tr>';
+    miss.forEach(function(it){ var right=it.opts.filter(function(o){ return o.ok; })[0];
+      h+='<tr><td><div class="hint">'+it.sit+'</div>'+it.text+'</td><td>'+right.t+'</td></tr>'; });
+    h+='</table>';
+  } else if(QB.answered.length) h+='<p>Nothing missed.</p>';
+  h+='<div class="row" style="margin-top:12px">'+(miss.length?'<button class="primary" onclick="qbRetry()">Try the missed ones again</button>':'')+'<button onclick="QB.back()">Back</button><button class="small" onclick="home()">Home</button></div></div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+}
+function qbRetry(){
+  var miss=QB.answered.filter(function(it){ return !it.opts[it.picked].ok; }).map(function(it){ var c=Object.assign({},it); c.picked=null; c.opts=shuffle(it.opts); return c; });
+  QB={items:miss, i:0, right:0, answered:[], title:'Missed questions', back:QB.back}; qbRender(true);
+}
+function qbPractice(sid){
+  var s=P.scenarios.filter(function(x){ return x.id===sid; })[0];
+  S={kind:'day', title:'Single page', queue:[s], i:0, log:[], clock:null};
+  showPage();
+}
+function qbFromPage(){
+  var s=S.cur.s, keep=S;
+  qbStart({ids:[s.id], linked:true, deck:3, tier:'both', title:'Quiz: '+s.title, back:function(){ S=keep; renderDebrief(); }});
+}
+
+/* ================= TOPIC LIBRARY ================= */
+function libPages(k){ return P.scenarios.filter(function(s){ return topicsOf(s).indexOf(k)>=0; }); }
+function libHome(){
+  V='libhome'; document.getElementById('crumb').textContent='Topic library'+(ROT?' · '+ROT.n:'');
+  if(ROT) return libRot();
+  var h='<div class="card"><div class="callhead"><h1 style="margin:0">📖 Topic library</h1><button class="small" onclick="backHome()">← Back</button></div>'+
+        '<p>Short summaries of the topics behind the pages.</p></div>';
+  P.days.forEach(function(d){
+    var seen={}, keys=[]; byDay(d.key).forEach(function(s){ topicsOf(s).forEach(function(k){ if(!seen[k]){ seen[k]=1; keys.push(k); } }); });
+    if(!keys.length) return;
+    h+='<div class="card"><h3 style="margin-top:0">'+esc(d.name)+'</h3><div class="libgrid">';
+    keys.forEach(function(k){ h+='<button class="libitem" onclick="libOpen(\''+k+'\',libHome)"><b>'+esc(CPLIB[k].t)+'</b><span class="hint">'+esc(CPLIB[k].s)+'</span></button>'; });
+    h+='</div></div>';
+  });
+  app.innerHTML=h; window.scrollTo(0,0);
+}
+function libRot(){
+  var h='<div class="card"><div class="callhead"><h1 style="margin:0">📖 Topic library · '+esc(ROT.n)+'</h1><button class="small" onclick="backHome()">← Back</button></div>'+
+        '<p>Short summaries of the topics behind the pages.</p><div class="libgrid">';
+  rotTopics(ROT).forEach(function(k){ h+='<button class="libitem" onclick="libOpen(\''+k+'\',libHome)"><b>'+esc(CPLIB[k].t)+'</b><span class="hint">'+esc(CPLIB[k].s)+'</span></button>'; });
+  h+='</div></div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+}
+var LIBBACK=null;
+function libOpen(k, back){
+  V='lib'; LIBBACK=back||libHome;
+  var L=CPLIB[k]; if(!L){ toast('No synopsis yet'); return; }
+  document.getElementById('crumb').textContent='Topic library · '+L.t;
+  var pg=libPages(k);
+  var h='<div class="card deb"><div class="callhead"><div><h1 style="margin:0">'+esc(L.t)+'</h1></div><button class="small" onclick="LIBBACK()">← Back</button></div>'+
+        '<p class="lead">'+esc(L.s)+'</p>'+
+        '<h3>Key points</h3><ul>'+L.k.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'+
+        '<h3>For the boards</h3><ul class="pearls">'+L.b.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>';
+  if(pg.length){
+    h+='<h3>Practice pages</h3><ul>'+pg.map(function(s){ return '<li><a href="#" onclick="qbPractice(\''+s.id+'\');return false">'+esc(s.title)+'</a> </li>'; }).join('')+'</ul>'+
+       '<div class="row"><button class="primary" onclick="qbStart({ids:'+esc(JSON.stringify(pg.map(function(s){ return s.id; })))+',linked:true,deck:2,tier:\'both\',title:\'Topic: '+esc(L.t.replace(/'/g,''))+'\',back:function(){ libOpen(\''+k+'\',LIBBACK); }})">❓ Quiz me on this topic</button></div>';
+  }
+  h+='<p class="note" style="margin-top:14px">Teaching summary, not policy. Check numbers against your lab\'s procedures.</p></div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+}
+
+/* ================= keyboard ================= */
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT') return;
+  if(V==='pager' && e.key==='Enter'){ e.preventDefault(); callBack(); return; }
+  if(V==='call'){
+    var c=S.cur;
+    if(room && !c.revealed && !c.showOpts && e.key==='Enter'){ e.preventDefault(); c.showOpts=true; renderCall(); return; }
+    if(!c.revealed && /^[1-4]$/.test(e.key) && (!room||c.showOpts)){ pick(+e.key-1); return; }
+    if(c.revealed && e.key==='Enter'){ e.preventDefault(); nextStep(); return; }
+  }
+  if(V==='debrief' && e.key==='Enter'){ e.preventDefault(); nextPage(); return; }
+  if(V==='qb'){
+    var it=QB.items[QB.i], k=e.key.toUpperCase();
+    if(it.picked==null){ var ix='ABCD'.indexOf(k); if(ix<0 && /^[1-4]$/.test(e.key)) ix=+e.key-1; if(ix>=0 && k.length===1 && ix<it.opts.length){ qbAnswer(ix); return; } }
+    else if(e.key==='Enter'){ e.preventDefault(); qbNext(); return; }
+  }
+});
+
+if(!window.PAGER){ app.innerHTML='<div class="card"><h2>Scenarios not found</h2><p>Keep the <code>data</code> folder (with <code>pages.js</code>) next to <code>pager.html</code>.</p></div>'; }
+else {
+  var ENTRY=(location.hash||'').replace('#','');
+  var ek=ENTRY.split('-'), er=ek[1]&&ROTS[ek[1]]?Object.assign({k:ek[1]},ROTS[ek[1]]):null;
+  if(ek[0]==='qbank'){ ROT=er; qbSetup(); } else if(ek[0]==='library'){ ROT=er; libHome(); } else { ENTRY=''; home(); }
+}
+</script>
+</body>
+</html>
